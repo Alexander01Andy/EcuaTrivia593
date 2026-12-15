@@ -1,3 +1,5 @@
+import { readTotals } from './regiones.js'
+
 export const categories = ['Historia', 'Geografía', 'Cultura', 'Gastronomía', 'Deportes', 'Naturaleza', 'Pop ecuatoriano']
 export const places = [
   'Azuay', 'Bolívar', 'Cañar', 'Carchi', 'Chimborazo', 'Cotopaxi', 'El Oro', 'Esmeraldas',
@@ -50,6 +52,10 @@ export function readProfile(data) {
     coins: count(data?.coins, 50),
     best: Math.min(count(data?.best), 10),
     played: count(data?.played),
-    sound: data?.sound !== false
+    sound: data?.sound !== false,
+    music: data?.music === true,
+    contribute: data?.contribute === true,
+    regionChosen: data?.regionChosen === true && places.includes(data.province),
+    totals: readTotals(data?.totals)
   }
 }
