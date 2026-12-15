@@ -17,7 +17,8 @@ Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar u
 - `js/partida.js` valida el banco, prepara las partidas y lee los perfiles.
 - `js/juego.js` gestiona la interfaz, el temporizador, el sonido y el progreso.
 - `data/preguntas.json` conserva las 600 filas de la revisión `307928c`. Cada fila contiene el índice de categoría de 0 a 6, el enunciado, la respuesta correcta, tres distractores y la explicación.
-- `assets/` contiene ilustraciones y las fuentes Nunito y Lilita One con sus licencias OFL.
+- `assets/` contiene las ilustraciones y las fuentes con sus licencias OFL. La interfaz usa Nunito.
+- El logo del encabezado es `assets/ecua-trivia-593.webp`. Los iconos del cóndor se usan en la pestaña del navegador y en los accesos directos. La vista previa al compartir el enlace usa `assets/portada-593.jpg` (1200 × 628).
 
 ## Desarrollo y pruebas
 
