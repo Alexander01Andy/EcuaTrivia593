@@ -21,6 +21,13 @@ async function test(browser) {
     const size = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])
     assert.equal(size[0], size[1], 'Desbordamiento en ' + size[1])
   }
+  const checkLogo = async p => {
+    const logo = p.getByRole('heading', { level: 1, name: 'EcuaTrivia 593' }).locator('img')
+    await logo.evaluate(img => img.decode())
+    const box = await logo.boundingBox()
+    const coins = await p.locator('#wallet').boundingBox()
+    assert.ok(box.width >= 85 && box.x >= 0 && box.x + box.width < coins.x, 'El logo debe caber antes de las monedas')
+  }
   const monitor = p => {
     p.on('pageerror', e => errors.push(e.message))
     p.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
@@ -87,6 +94,7 @@ async function test(browser) {
   for(const width of [1440,1120,960,900,768,650,511,490,412,390,360,320]) {
     await page.setViewportSize({width,height:780})
     await fits()
+    await checkLogo(page)
     assert.equal(await page.locator('#categories button').evaluateAll(elements => elements.every(e=>e.scrollWidth<=e.clientWidth+1)),true, 'Tarjeta demasiado estrecha en ' + width)
   }
   await page.setViewportSize({width:390,height:844})
@@ -203,6 +211,7 @@ async function test(browser) {
     alias:'Exploradora de Galápagos', province:'Santo Domingo de los Tsáchilas', coins:12000
   })))
   await touch.goto(base)
+  await checkLogo(touch)
   await touch.tap('#profile')
   await touch.locator('#avatars input').last().tap()
   await touch.tap('#settings .gold')
