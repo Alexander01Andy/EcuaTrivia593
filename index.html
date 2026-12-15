@@ -18,6 +18,7 @@
         <feComponentTransfer><feFuncA type="linear" slope="7" intercept="-5.7"/></feComponentTransfer>
       </filter>
       <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M10.8 2a1.4 1.4 0 0 1 2.4 0l2.7 5.7 6.1.9a1.4 1.4 0 0 1 .8 2.3l-4.5 4.5 1.1 6a1.4 1.4 0 0 1-2 1.4L12 20l-5.4 2.8a1.4 1.4 0 0 1-2-1.4l1.1-6-4.5-4.5A1.4 1.4 0 0 1 2 8.6l6.1-.9Z"/></symbol>
+      <symbol id="notes" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5" fill="currentColor"/></symbol>
       <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
       <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 10 5 5m0-5-5 5"/></symbol>
       <symbol id="help" viewBox="0 0 24 24"><path stroke-width="3" d="M7 8a5 5 0 1 1 8 4q-3 1-3 3m0 5v.1"/></symbol>
@@ -38,7 +39,9 @@
     <div class="wrap bar">
       <h1><img src="assets/escudo.svg" alt=""><span>EcuaTrivia <em>593</em></span></h1>
       <button id="wallet" class="chip"><span class="coin"><svg><use href="#star"/></svg></span><span id="coins">50</span></button>
-      <button class="round" id="sound" aria-label="Sonido" aria-pressed="true"><svg><use href="#volume"/></svg></button>
+      <button class="round" id="music" aria-label="Música de fondo" aria-pressed="false"><svg><use href="#notes"/></svg></button>
+      <audio id="theme" src="assets/andes.mp3" preload="none" loop></audio>
+      <button class="round" id="sound" aria-label="Efectos de sonido" title="Efectos de sonido" aria-pressed="true"><svg><use href="#volume"/></svg></button>
       <button class="round" id="rules" aria-label="Cómo jugar"><svg><use href="#help"/></svg></button>
     </div>
   </header>
@@ -72,6 +75,19 @@
         <p>Elige con cuál empezar</p>
       </div>
       <div id="categories"></div>
+      <section id="regional" class="panel" aria-labelledby="regionTitle">
+        <div class="leader-header">
+          <span class="art trophy"></span>
+          <div>
+            <h2 id="regionTitle">Aciertos por región</h2>
+            <p id="scope">En este dispositivo</p>
+          </div>
+          <button id="chooseRegion" class="chip">Elegir provincia</button>
+        </div>
+        <p id="leader" role="status"></p>
+        <ol id="standings"></ol>
+        <p class="note">Cada partida terminada suma 10 preguntas. Gana la región con mayor porcentaje de aciertos.</p>
+      </section>
     </section>
 
     <section id="game" class="panel stage" hidden>
@@ -95,6 +111,7 @@
       <p id="score"></p>
       <div class="prizes"><span id="earned"></span><span id="reward"></span></div>
       <p id="newLevel"></p>
+      <p class="note" id="regionResult" role="status"></p>
       <button class="gold" id="replay"><svg><use href="#triangle"/></svg>Volver a jugar</button>
       <div class="actions"><button id="share">Compartir</button><button id="back">Ir al inicio</button></div>
       <p role="status" id="shared"></p>
@@ -107,6 +124,8 @@
       <h2 id="editorTitle">Mi perfil</h2>
       <label>Alias<input id="nickname" autocomplete="nickname" maxlength="24" placeholder="Explorador593"></label>
       <label>Provincia o residencia<select id="location"></select></label>
+      <p class="note" id="regionPreview"></p>
+      <label id="participation" hidden><input type="checkbox" id="contribute"> Compartir mi región y número de aciertos al terminar cada partida. El marcador es público y no incluye mi alias.</label>
       <fieldset><legend>Elige tu avatar</legend><div id="avatars"></div></fieldset>
       <button class="gold">Guardar perfil</button>
     </form>
@@ -115,6 +134,8 @@
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
     <h2 id="infoTitle">Cómo jugar</h2>
     <p>Empieza al azar o toca una categoría. Cada partida tiene 10 preguntas de las 7 categorías. Tienes 20 segundos para cada respuesta.</p>
+    <h3>Música y regiones</h3>
+    <p>La nota musical activa o pausa la música. El altavoz controla los efectos. Guarda tu provincia en el perfil para participar por tu región.</p>
     <h3>Experiencia y niveles</h3>
     <p>Cada acierto suma 100 XP y 5 XP por segundo restante. Subes un nivel por cada 1000 XP.</p>
     <h3>Monedas y comodín</h3>

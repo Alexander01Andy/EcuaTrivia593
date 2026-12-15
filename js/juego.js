@@ -1,3 +1,5 @@
+import { endpoint, fetchScores } from './marcador.js'
+import { record, regionOf, standings } from './regiones.js'
 import { categories, places, prepareBank, shuffle, newRound, readProfile } from './partida.js'
 
 const $ = id => document.getElementById(id)
@@ -30,12 +32,40 @@ function updateProfile() {
   $('wallet').setAttribute('aria-label', player.coins + ' monedas. Ver recompensas')
   $('sound').setAttribute('aria-pressed', player.sound)
   $('sound').querySelector('use').setAttribute('href', player.sound ? '#volume' : '#mute')
+  $('music').setAttribute('aria-pressed', player.music)
+  $('music').title = player.music ? 'Pausar música' : 'Activar música'
   $('level').textContent = 'Nivel ' + level()
   $('xp').textContent = player.xp % 1000 + ' / 1000 XP'
   $('progress').value = player.xp % 1000
   $('best').textContent = player.best + '/10'
   $('played').textContent = player.played
 }
+
+const theme = $('theme')
+theme.volume = 0.26
+
+async function startMusic() {
+  if (!player.music || document.hidden || !theme.paused) return
+  try {
+    await theme.play()
+  } catch (error) {
+    if (error.name === 'AbortError' || document.hidden || !player.music) return
+    player.music = false
+    updateProfile()
+    $('music').title = 'No se pudo reproducir la música. Toca para reintentar.'
+  }
+}
+
+$('music').onclick = () => {
+  player.music = !player.music
+  updateProfile()
+  if (player.music) startMusic()
+  else theme.pause()
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) theme.pause()
+  else if (navigator.userActivation?.hasBeenActive) startMusic()
+})
 
 function playSound(...notes) {
   if (!player.sound || !window.AudioContext) return
@@ -66,6 +96,61 @@ function artPosition(element, index) {
   element.style.backgroundPosition = (index % 4) * 100 / 3 + '% ' + Math.floor(index / 4) * 100 + '%'
 }
 
+let sharedTotals
+let lastRequest = 0
+const shared = endpoint && location.origin === 'https://alexander01andy.github.io'
+$('participation').hidden = !shared
+
+async function syncScores(result) {
+  if (!shared) return
+  const sequence = ++lastRequest
+  try {
+    const totals = await fetchScores(result)
+    if (sequence !== lastRequest) return
+    sharedTotals = totals
+    $('scope').textContent = 'Todas las personas que participan'
+    if (result) $('regionResult').textContent = 'Sumaste ' + result.correct + ' aciertos para ' + result.region
+  } catch {
+    if (sequence !== lastRequest) return
+    sharedTotals = null
+    $('scope').textContent = 'Sin conexión al marcador · En este dispositivo'
+    if (result) $('regionResult').textContent = 'No se pudo confirmar el envío. El resultado queda en este dispositivo.'
+  }
+  renderStandings()
+}
+
+function renderStandings() {
+  const rows = standings(sharedTotals ?? player.totals)
+  const leaders = rows.filter(row => row.leader).map(row => row.name)
+  const mine = player.regionChosen ? regionOf(player.province) : null
+  $('chooseRegion').textContent = mine ? 'Tu región · ' + mine : 'Elegir provincia'
+  $('leader').textContent = leaders.length === 0 ? '¡Suma los primeros aciertos para tu región!'
+    : leaders.length === 1 ? leaders[0] + ' lidera la clasificación'
+    : 'Empate en el primer puesto · ' + leaders.join(', ')
+  $('standings').replaceChildren()
+  for (const { name, games, hits, percent, leader } of rows) {
+    const row = document.createElement('li')
+    row.classList.toggle('leading', leader)
+    row.classList.toggle('mine', name === mine)
+    const label = document.createElement('span')
+    label.textContent = name
+    const bar = document.createElement('progress')
+    bar.max = 100
+    bar.value = percent ?? 0
+    bar.setAttribute('aria-label', name + ' · ' + hits + ' aciertos de ' + games * 10)
+    const value = document.createElement('b')
+    value.textContent = percent === null ? '—' : percent.toLocaleString('es-EC', { maximumFractionDigits: 2 }) + ' %'
+    const count = document.createElement('small')
+    count.textContent = games + (games === 1 ? ' partida' : ' partidas')
+    row.append(label, bar, value, count)
+    $('standings').append(row)
+  }
+}
+
+function previewRegion() {
+  $('regionPreview').textContent = 'Representas a ' + regionOf($('location').value)
+}
+$('location').onchange = previewRegion
 places.forEach(place => $('location').add(new Option(place, place)))
 const avatars = ['Explorador', 'Andina', 'Cóndor', 'Futbolista', 'Jugadora', 'Alpaca', 'Iguana', 'Oso de anteojos', 'Tucán']
 avatars.forEach((name, index) => {
@@ -79,9 +164,11 @@ avatars.forEach((name, index) => {
   $('avatars').append(radio)
 })
 
-$('profile').onclick = () => {
+$('chooseRegion').onclick = $('profile').onclick = () => {
   $('nickname').value = player.alias
   $('location').value = player.province
+  $('contribute').checked = player.contribute
+  previewRegion()
   $('avatars').children[player.avatar].checked = true
   $('editor').showModal()
 }
@@ -89,6 +176,9 @@ $('settings').onsubmit = event => {
   event.preventDefault()
   player.alias = $('nickname').value.trim()
   player.province = $('location').value
+  player.regionChosen = true
+  player.contribute = Boolean(shared && $('contribute').checked)
+  renderStandings()
   player.avatar = Number(new FormData(event.target).get('avatar'))
   updateProfile()
   $('editor').close()
@@ -132,7 +222,9 @@ function show(id) {
 }
 
 function start(first) {
-  round = { queue: newRound(bank, first), index: 0, correct: 0, xp: 0 }
+  startMusic()
+  const region = player.regionChosen ? regionOf(player.province) : null
+  round = { region, queue: newRound(bank, first), index: 0, correct: 0, xp: 0 }
   show('game')
   playSound(523, 784)
   renderQuestion()
@@ -230,14 +322,25 @@ function answer(value) {
 $('next').onclick = () => {
   if (!round?.locked) return
   if (++round.index < 10) return renderQuestion()
-  const { correct, xp } = round
+  const { correct, xp, region } = round
   round = null
   const before = level()
   player.xp += xp
   player.coins += correct * 5
   player.best = Math.max(player.best, correct)
   player.played++
+  record(player.totals, region, correct)
   updateProfile()
+  renderStandings()
+  $('regionResult').textContent = region
+    ? region + ' · ' + correct + ' de 10 en el marcador de este dispositivo'
+    : 'Guarda tu provincia en el perfil para participar por tu región.'
+  if (shared && region && player.contribute) {
+    $('regionResult').textContent = 'Actualizando el marcador de ' + region + '…'
+    syncScores({ region, correct })
+  } else if (shared) {
+    $('regionResult').textContent = 'Para sumar aciertos al marcador público, activa la opción en tu perfil.'
+  }
   $('summary').textContent = correct === 10 ? '¡Partida perfecta!' : correct >= 6 ? '¡Muy bien!' : '¡Reto completado!'
   $('score').textContent = correct + ' de 10 aciertos · ' + player.province
   $('earned').textContent = '+' + xp + ' XP'
@@ -295,4 +398,16 @@ $('retry').onclick = loadBank
 $('back').onclick = () => show('home')
 $('play').onclick = $('replay').onclick = () => start()
 updateProfile()
+renderStandings()
+if (shared) {
+  $('scope').textContent = 'Cargando marcador compartido…'
+  syncScores()
+  window.addEventListener('online', () => syncScores())
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !$('home').hidden) syncScores()
+  })
+  setInterval(() => {
+    if (!document.hidden && !$('home').hidden) syncScores()
+  }, 60000)
+}
 loadBank()

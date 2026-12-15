@@ -1,0 +1,25 @@
+import { readTotals } from './regiones.js'
+
+// Solo se activa al configurar el servicio público para GitHub Pages.
+export const endpoint = ''
+
+export async function fetchScores(result) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 6500)
+  try {
+    const response = await fetch(endpoint, {
+      method: result ? 'POST' : 'GET',
+      headers: result ? { 'Content-Type': 'application/json' } : {},
+      body: result ? JSON.stringify(result) : undefined,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    })
+    if (!response.ok) throw new Error('Marcador no disponible')
+    const { totals } = await response.json()
+    if (!totals || typeof totals !== 'object' || Array.isArray(totals)) throw new Error('Respuesta inválida')
+    return readTotals(totals)
+  } finally {
+    clearTimeout(timer)
+  }
+}
