@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 68">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff68a"/><stop offset="1" stop-color="#ffa300"/></linearGradient>
+    <clipPath id="inside"><path d="M32 6 57 13v15Q56 49 32 61 8 49 7 28V13Z"/></clipPath>
+  </defs>
+  <path d="M32 4 59 11v17Q58 50 32 64 6 50 5 28V11Z" fill="#db7604" stroke="#101848" stroke-width="5"/>
+  <path d="M32 4 59 11v17Q58 50 32 64 6 50 5 28V11Z" fill="#ffb400" stroke="url(#gold)" stroke-width="4"/>
+  <g clip-path="url(#inside)">
+    <path d="M0 0h64v32H0Z" fill="url(#gold)"/><path fill="#075af7" d="M0 32h64v12H0Z"/><path d="M0 44h64v22H0Z" fill="#fb284c"/>
+    <path fill="#fff" opacity=".21" d="M0 0h32v66H0Z"/>
+    <path d="M32 13 37 25 50 26 40 35 43 48 32 41 21 48 24 35 14 26 27 25Z" fill="#fff" stroke="#101d63" stroke-linejoin="round" stroke-width="3"/>
+  </g>
+</svg>
