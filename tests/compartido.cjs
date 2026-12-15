@@ -31,7 +31,7 @@ async function test(browser) {
       if (url.startsWith(base)) {
         const path = url.slice(base.length) || 'index.html'
         if(path==='js/marcador.js') return route.fulfill({ contentType:'text/javascript',
-          body:read(path).replace("endpoint = ''","endpoint = '"+endpoint+"'") })
+          body:read(path).replace(/export const endpoint = '[^']*'/, "export const endpoint = '" + endpoint + "'") })
         return route.fulfill({path:resolve(__dirname,'..',path)})
       }
       if(url!==endpoint || unavailable) return route.abort()

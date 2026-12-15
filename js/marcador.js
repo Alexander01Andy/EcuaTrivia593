@@ -1,7 +1,7 @@
 import { readTotals } from './regiones.js'
 
 // Solo se activa al configurar el servicio público para GitHub Pages.
-export const endpoint = ''
+export const endpoint = 'https://ecua593-marcador.ratedlemon128.chatgpt.site/regiones'
 
 export async function fetchScores(result) {
   const controller = new AbortController()

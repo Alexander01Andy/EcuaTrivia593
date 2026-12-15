@@ -46,11 +46,11 @@ La rama de publicación es `main`. Al integrar los cambios, GitHub Pages sirve l
 
 La nota musical activa o pausa la pieza instrumental original de 38,4 segundos. El altavoz controla los efectos por separado. La música se pausa al ocultar la pestaña. Al volver a entrar, se respeta la preferencia al iniciar una partida.
 
-Guarda la provincia en el perfil para representar a Costa, Sierra, Amazonía, Insular o Exterior. No se asignan las partidas anteriores ni se contabiliza la provincia predeterminada hasta que se confirme el perfil. El marcador ordena por aciertos totales divididos por preguntas totales de partidas finalizadas. Se muestran los empates y la cantidad de partidas, y las regiones sin datos quedan al final.
+Guarda la provincia y marca «Participar en el marcador público» en el perfil para representar a Costa, Sierra, Amazonía, Insular o Exterior. No se asignan las partidas anteriores ni se contabiliza la provincia predeterminada hasta que se confirme el perfil. El marcador ordena por aciertos totales divididos por preguntas totales de partidas finalizadas. Se muestran los empates y la cantidad de partidas, y las regiones sin datos quedan al final.
 
 ### Marcador compartido opcional
 
-Con `endpoint` vacío en `js/marcador.js` todos los datos quedan en el navegador. La versión compartida necesita desplegar `marcador/index.js` con una base D1 vinculada como `DB`, aplicar la migración de `marcador/drizzle/` y configurar la URL HTTPS de `/regiones`. El cliente activa la sincronización únicamente en el dominio de GitHub Pages del proyecto.
+La versión publicada en GitHub Pages consulta el [marcador regional](https://ecua593-marcador.ratedlemon128.chatgpt.site/regiones) de Sites al abrir el inicio y cada minuto mientras está visible. El servicio ejecuta `marcador/index.js` con una base D1 vinculada como `DB` y la migración de `marcador/drizzle/`. Las actualizaciones del servidor se despliegan por separado. En otras direcciones el juego funciona con estadísticas locales.
 
 La participación es voluntaria. Solo se envían la región y el número de aciertos de una partida terminada. La base guarda los totales por región, sin perfiles. Si falla la conexión, el juego indica que muestra datos del dispositivo. No se reenvían resultados antiguos. Los resultados se calculan en el navegador, por lo que este marcador es recreativo y no permite certificar una competición con premios.
 

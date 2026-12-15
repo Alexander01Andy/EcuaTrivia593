@@ -98,24 +98,27 @@ function artPosition(element, index) {
 
 let sharedTotals
 let lastRequest = 0
+let sendingScore = false
 const shared = endpoint && location.origin === 'https://alexander01andy.github.io'
 $('participation').hidden = !shared
 
 async function syncScores(result) {
-  if (!shared) return
+  if (!shared || (sendingScore && !result)) return
+  sendingScore = Boolean(result)
   const sequence = ++lastRequest
   try {
     const totals = await fetchScores(result)
     if (sequence !== lastRequest) return
     sharedTotals = totals
     $('scope').textContent = 'Todas las personas que participan'
-    if (result) $('regionResult').textContent = 'Sumaste ' + result.correct + ' aciertos para ' + result.region
+    if (result) $('regionResult').textContent = 'Sumaste ' + result.correct + (result.correct === 1 ? ' acierto' : ' aciertos') + ' para ' + result.region
   } catch {
     if (sequence !== lastRequest) return
     sharedTotals = null
     $('scope').textContent = 'Sin conexión al marcador · En este dispositivo'
     if (result) $('regionResult').textContent = 'No se pudo confirmar el envío. El resultado queda en este dispositivo.'
   }
+  sendingScore = false
   renderStandings()
 }
 
@@ -123,7 +126,9 @@ function renderStandings() {
   const rows = standings(sharedTotals ?? player.totals)
   const leaders = rows.filter(row => row.leader).map(row => row.name)
   const mine = player.regionChosen ? regionOf(player.province) : null
-  $('chooseRegion').textContent = mine ? 'Tu región · ' + mine : 'Elegir provincia'
+  $('chooseRegion').textContent = shared && !player.contribute
+    ? 'Participar por mi región'
+    : mine ? 'Tu región · ' + mine : 'Elegir provincia'
   $('leader').textContent = leaders.length === 0 ? '¡Suma los primeros aciertos para tu región!'
     : leaders.length === 1 ? leaders[0] + ' lidera la clasificación'
     : 'Empate en el primer puesto · ' + leaders.join(', ')
@@ -218,6 +223,7 @@ $('quit').onclick = () => {
 
 function show(id) {
   for (const view of ['home', 'game', 'result']) $(view).hidden = view !== id
+  if (id === 'home') syncScores()
   window.scrollTo(0, 0)
 }
 
