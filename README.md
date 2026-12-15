@@ -1,6 +1,6 @@
 # EcuaTrivia 593
 
-Juego de preguntas sobre Ecuador para [GitHub Pages](https://alexander01andy.github.io/EcuaTrivia593/). Todos los recursos se sirven desde el propio repositorio. El juego no requiere compilación, cuentas, API externas ni servicios de pago.
+Juego de preguntas sobre Ecuador para [GitHub Pages](https://alexander01andy.github.io/EcuaTrivia593/). Todos los recursos se sirven desde el propio repositorio. Se puede jugar sin compilación, cuentas ni servicios de pago. La Copa Nacional usa un marcador compartido opcional.
 
 ## Jugar
 
@@ -10,11 +10,32 @@ Cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segund
 
 Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
 
+## Copa Nacional y reto diario
+
+Guarda tu provincia y marca «Participar en la Copa Nacional» en el perfil para representar a Costa, Sierra, Amazonía, Insular o Exterior. Las partidas anteriores a la elección quedan fuera. Toca **Copa Nacional** para consultar los puntos y el porcentaje de aciertos de cada región, tanto históricos como de esta semana. La precisión se calcula sobre todas las preguntas de las partidas terminadas.
+
+| Logro | Puntos |
+| --- | ---: |
+| Cada acierto | 100 |
+| Cada acierto en menos de 5 segundos | +50 |
+| Primera racha de 3 | +100 |
+| Primera racha de 5 | +250 |
+| Diez aciertos | +500 |
+
+El máximo es de 2350 puntos por partida. Los aciertos del marcador anterior valen 100 puntos cada uno en el histórico. El campeonato semanal se decide por puntos, admite empates y empieza cada lunes a las 00:00 de Ecuador continental (UTC−5). La tabla muestra también a quienes ganaron la semana anterior.
+
+El [reto diario](https://alexander01andy.github.io/EcuaTrivia593/#reto) usa la fecha de Ecuador continental para elegir las mismas diez preguntas y opciones para todos. Solo el primer reto terminado del día por navegador recibe premios y puede sumar al marcador. Las repeticiones son prácticas sin comodín ni recompensas. La clave local `ecua593.reto` conserva la fecha, un identificador aleatorio, el estado del reto y su primera puntuación. Sin almacenamiento, la protección local dura hasta recargar la página.
+
+Al final de cada partida, WhatsApp prepara el resultado y el enlace. Facebook abre el enlace para compartirlo e intenta copiar la puntuación para que puedas pegarla. La publicación siempre queda en manos del jugador. Los enlaces abren el juego web en GitHub Pages.
+
 ## Estructura
 
 - `index.html` contiene las pantallas y diálogos.
 - `css/juego.css` contiene el diseño adaptable y las animaciones.
 - `js/partida.js` valida el banco, prepara las partidas y lee los perfiles.
+- `js/copa.js` define las fechas y los puntos del navegador y del servidor.
+- `js/reto.js` gestiona la participación diaria y `js/compartir.js` crea las invitaciones.
+- `js/regiones.js`, `js/torneo.js` y `js/marcador.js` calculan, muestran y sincronizan la clasificación.
 - `js/juego.js` gestiona la interfaz, el temporizador, el sonido y el progreso.
 - `data/preguntas.json` conserva las 600 filas de la revisión `307928c`. Cada fila contiene el índice de categoría de 0 a 6, el enunciado, la respuesta correcta, tres distractores y la explicación.
 - `assets/` contiene las ilustraciones y las fuentes con sus licencias OFL. La interfaz usa Nunito.
@@ -43,17 +64,15 @@ La primera prueba compara la huella SHA-256 de los datos con el banco original y
 
 La rama de publicación es `main`. Al integrar los cambios, GitHub Pages sirve los archivos de la raíz en `/EcuaTrivia593/`. Las rutas de recursos son relativas. No se necesitan cambios de dominio ni de proveedor.
 
-## Música y aciertos por región
+## Música
 
 La nota musical activa o pausa la pieza instrumental original de 38,4 segundos. El altavoz controla los efectos por separado. La música se pausa al ocultar la pestaña. Al volver a entrar, se respeta la preferencia al iniciar una partida.
 
-Guarda la provincia y marca «Participar en el marcador público» en el perfil para representar a Costa, Sierra, Amazonía, Insular o Exterior. No se asignan las partidas anteriores ni se contabiliza la provincia predeterminada hasta que se confirme el perfil. El marcador ordena por aciertos totales divididos por preguntas totales de partidas finalizadas. Se muestran los empates y la cantidad de partidas, y las regiones sin datos quedan al final.
+## Marcador compartido opcional
 
-### Marcador compartido opcional
+La versión publicada en GitHub Pages consulta el [marcador regional](https://ecua593-marcador.ratedlemon128.chatgpt.site/regiones) de Sites al abrir el inicio y cada minuto mientras está visible. El servicio ejecuta `marcador/index.js` con una base D1 vinculada como `DB` y las migraciones ordenadas de `marcador/drizzle/`. Las actualizaciones del servidor se despliegan por separado. En otras direcciones el juego funciona con estadísticas locales.
 
-La versión publicada en GitHub Pages consulta el [marcador regional](https://ecua593-marcador.ratedlemon128.chatgpt.site/regiones) de Sites al abrir el inicio y cada minuto mientras está visible. El servicio ejecuta `marcador/index.js` con una base D1 vinculada como `DB` y la migración de `marcador/drizzle/`. Las actualizaciones del servidor se despliegan por separado. En otras direcciones el juego funciona con estadísticas locales.
-
-La participación es voluntaria. Solo se envían la región y el número de aciertos de una partida terminada. La base guarda los totales por región, sin perfiles. Si falla la conexión, el juego indica que muestra datos del dispositivo. No se reenvían resultados antiguos. Los resultados se calculan en el navegador, por lo que este marcador es recreativo y no permite certificar una competición con premios.
+La participación es voluntaria. Al terminar se envían la región, los aciertos, cuántos fueron rápidos, la mejor racha, la fecha del reto si corresponde y un código aleatorio de la partida. El servicio calcula los puntos, guarda agregados regionales y rechaza códigos repetidos. Los códigos caducan a las 48 horas y se eliminan al procesar nuevos envíos. El alias, el avatar y la provincia se quedan en el navegador. Si falla la conexión, el juego indica que muestra datos del dispositivo. No se reenvían resultados antiguos. Los resultados se calculan en el navegador, por lo que este marcador es recreativo y no permite certificar una competición con premios.
 
 Para verificar la API y dos jugadores independientes sin enviar resultados a un servicio real, usa Node.js 24 y Playwright.
 

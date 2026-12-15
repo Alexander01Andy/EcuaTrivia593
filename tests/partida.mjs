@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { prepareBank, newRound, places, readProfile } from '../js/partida.js'
+import { prepareBank, newRound, dailyRound, places, readProfile } from '../js/partida.js'
 
-import { readTotals, record, regionOf, standings } from '../js/regiones.js'
+import { readTotals, record, regionOf, standings, rollWeek } from '../js/regiones.js'
+
+import { calendar, cupPoints } from '../js/copa.js'
 
 const data = JSON.parse(readFileSync(new URL('../data/preguntas.json', import.meta.url)))
 const digest = createHash('sha256').update(JSON.stringify(data)).digest('hex')
@@ -45,3 +47,25 @@ assert.equal(standings(totals)[0].name,'Costa')
 assert.equal(standings(totals)[0].percent,60)
 assert.deepEqual(readProfile({totals}).totals,totals)
 console.log('Regiones, empates y porcentajes correctos.')
+
+const sunday = calendar(Date.parse('2026-01-05T04:59:59Z'))
+const monday = calendar(Date.parse('2026-01-05T05:00:00Z'))
+assert.equal(sunday.day,'2026-01-04')
+assert.equal(sunday.week,'2025-12-29')
+assert.equal(monday.previous,sunday.week)
+assert.equal(monday.day,monday.week)
+const daily = dailyRound(pools,sunday.day)
+assert.deepEqual(daily,dailyRound(pools,sunday.day))
+assert.notDeepEqual(daily,dailyRound(pools,monday.day))
+assert.equal(new Set(daily.map(q=>q.question)).size,10)
+assert.equal(new Set(daily.map(q=>q.id)).size,7)
+assert.equal(cupPoints({correct:2,fast:1,bestRun:2}),250)
+assert.equal(cupPoints({correct:6,fast:0,bestRun:3}),700)
+assert.equal(cupPoints({correct:6,fast:0,bestRun:5}),950)
+assert.equal(cupPoints({correct:10,fast:10,bestRun:10}),2350)
+const player = readProfile({week:sunday.week,weekly:totals})
+rollWeek(player,monday)
+assert.deepEqual(player.previous,totals)
+assert.deepEqual(player.weekly,readTotals())
+assert.equal(standings(player.previous,'points')[0].name,'Sierra')
+console.log('Reto diario, bonos y medianoche de Ecuador continental correctos.')

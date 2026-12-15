@@ -16,9 +16,10 @@ export async function fetchScores(result) {
       signal: controller.signal
     })
     if (!response.ok) throw new Error('Marcador no disponible')
-    const { totals } = await response.json()
+    const { totals, week, weekly, previous } = await response.json()
     if (!totals || typeof totals !== 'object' || Array.isArray(totals)) throw new Error('Respuesta inválida')
-    return readTotals(totals)
+    if (!week || !weekly || !previous) throw new Error('Marcador desactualizado')
+    return { totals: readTotals(totals), week, weekly: readTotals(weekly), previous: readTotals(previous) }
   } finally {
     clearTimeout(timer)
   }

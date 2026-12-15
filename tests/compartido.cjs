@@ -1,7 +1,6 @@
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const { readFileSync } = require('node:fs')
-const { DatabaseSync } = require('node:sqlite')
 const { resolve } = require('node:path')
 const rows = require('../data/preguntas.json')
 const base = 'https://alexander01andy.github.io/EcuaTrivia593/'
@@ -11,15 +10,8 @@ const read = path => readFileSync(resolve(__dirname,'..',path),'utf8')
 // Interceptar todas las solicitudes para que las pruebas no publiquen resultados.
 async function test(browser) {
   const {default:worker} = await import('../marcador/index.js')
-  const db = new DatabaseSync(':memory:')
-  db.exec(read('marcador/drizzle/0000_regiones.sql'))
-  const DB = { prepare(sql) {
-    const statement = db.prepare(sql)
-    return {
-      bind: (...params) => ({ run: () => statement.run(...params) }),
-      all: () => ({results:statement.all()})
-    }
-  }}
+  const { testDatabase } = await import('./db.mjs')
+  const { db, DB } = testDatabase()
   const sent = []
   let unavailable = false
   async function open() {
@@ -45,40 +37,79 @@ async function test(browser) {
     await page.waitForSelector('#play:enabled')
     return page
   }
-  async function play(page,place,contribute) {
+  async function play(page,place,contribute,daily=false) {
+    const sequence=[]
     await page.click('#chooseRegion')
     await page.selectOption('#location',place)
     await page.setChecked('#contribute',contribute)
     await page.click('#settings .gold')
-    await page.click('#play')
+    await page.click(daily?'#daily':'#play')
     for(let i=0;i<10;i++){
       const question=await page.textContent('#question')
       const answer=rows.find(r=>r[1]===question)[2]
       const buttons=page.locator('#answers button')
+      sequence.push([question,await buttons.evaluateAll(all=>all.map(b=>b.value))])
       const index=await buttons.evaluateAll((all,a)=>all.findIndex(b=>b.value===a),answer)
       await buttons.nth(index).click()
       await page.click('#next')
     }
     await page.waitForSelector('#result')
+    return sequence
   }
   const first = await open()
   await play(first,'Napo',true)
   await first.waitForFunction(()=>document.querySelector('#regionResult').textContent.includes('Sumaste'))
-  assert.deepEqual(sent,[{region:'Amazonía',correct:10}])
+  assert.equal(sent.length,1)
+  assert.match(sent[0].id,/^[a-f0-9]{32}$/)
+  assert.deepEqual(sent[0],{region:'Amazonía',correct:10,fast:10,bestRun:10,id:sent[0].id,daily:null})
   const second = await open()
   await second.waitForSelector('#standings .leading')
   assert.equal(await second.textContent('#standings .leading span'),'Amazonía')
+  assert.match(await second.textContent('#standings .leading b'),/2[.,]?350 pts/)
+  await second.click('[data-metric=percent]')
   assert.equal(await second.textContent('#standings .leading b'),'100 %')
   assert.equal(await second.textContent('#played'),'0')
   await play(second,'Azuay',false)
   assert.equal(sent.length,1)
+  await second.click('#back')
+  await first.click('#back')
+  const firstSet=await play(first,'Napo',true,true)
+  const secondSet=await play(second,'Azuay',true,true)
+  assert.deepEqual(firstSet,secondSet)
+  await second.waitForFunction(()=>document.querySelector('#regionResult').textContent.includes('Sumaste'))
+  assert.equal(sent.length,3)
+  assert.match(sent[1].daily,/^\d{4}-\d{2}-\d{2}$/)
+  assert.equal(sent[1].daily,sent[2].daily)
+  assert.notEqual(sent[1].id,sent[2].id)
+  assert.equal(new URL(await second.getAttribute('#facebook','href')).searchParams.get('u'),base+'#reto')
+  assert.ok(new URL(await second.getAttribute('#whatsapp','href')).searchParams.get('text').includes(base+'#reto'))
+  // Los botones abren ventanas reales con destinos interceptados, sin enviar mensajes.
+  await second.context().grantPermissions(['clipboard-write','clipboard-read'])
+  for (const [id,host] of [['facebook','www.facebook.com'],['whatsapp','wa.me']]) {
+    await second.context().route('https://'+host+'/**',route=>route.fulfill({body:'Prueba'}))
+    const [popup]=await Promise.all([second.waitForEvent('popup'),second.click('#'+id)])
+    await popup.waitForLoadState()
+    assert.equal(new URL(popup.url()).hostname,host)
+    await popup.close()
+    await second.bringToFront()
+  }
+  assert.match(await second.evaluate(()=>navigator.clipboard.readText()),/Reto diario/)
+  const profile=()=>second.evaluate(()=>JSON.parse(localStorage.getItem('ecua593')))
+  const before=await profile()
+  await second.reload()
+  await second.waitForSelector('#daily:enabled')
+  assert.match(await second.textContent('#dailyLabel'),/Practicar/)
+  assert.deepEqual(await play(second,'Azuay',true,true),firstSet)
+  assert.match(await second.textContent('#regionResult'),/Práctica sin premios/)
+  assert.equal(sent.length,3)
+  assert.deepEqual(await profile(),before)
   await second.click('#back')
   unavailable=true
   await second.reload()
   await second.waitForFunction(()=>document.querySelector('#scope').textContent.includes('Sin conexión'))
   assert.equal(await second.textContent('#standings .leading span'),'Sierra')
   db.close()
-  console.log('Dos perfiles independientes, participación opcional y desconexión correctos.')
+  console.log('Dos perfiles, reto diario, práctica, redes, participación y desconexión correctos.')
 }
 
 ;(async()=>{
