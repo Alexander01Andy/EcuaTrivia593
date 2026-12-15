@@ -1,6 +1,9 @@
-import { endpoint, fetchScores } from './marcador.js'
-import { record, regionOf, standings } from './regiones.js'
-import { categories, places, prepareBank, shuffle, newRound, readProfile } from './partida.js'
+import { tournament, number, shared } from './torneo.js'
+import { calendar, cupPoints } from './copa.js'
+import { record, regionOf, rollWeek } from './regiones.js'
+import { challenge, finishChallenge, roundId } from './reto.js'
+import { shareResult } from './compartir.js'
+import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js'
 
 const $ = id => document.getElementById(id)
 const storageKey = 'ecua593'
@@ -96,60 +99,14 @@ function artPosition(element, index) {
   element.style.backgroundPosition = (index % 4) * 100 / 3 + '% ' + Math.floor(index / 4) * 100 + '%'
 }
 
-let sharedTotals
-let lastRequest = 0
-let sendingScore = false
-const shared = endpoint && location.origin === 'https://alexander01andy.github.io'
-$('participation').hidden = !shared
+const cup = tournament(player)
 
-async function syncScores(result) {
-  if (!shared || (sendingScore && !result)) return
-  sendingScore = Boolean(result)
-  const sequence = ++lastRequest
-  try {
-    const totals = await fetchScores(result)
-    if (sequence !== lastRequest) return
-    sharedTotals = totals
-    $('scope').textContent = 'Todas las personas que participan'
-    if (result) $('regionResult').textContent = 'Sumaste ' + result.correct + (result.correct === 1 ? ' acierto' : ' aciertos') + ' para ' + result.region
-  } catch {
-    if (sequence !== lastRequest) return
-    sharedTotals = null
-    $('scope').textContent = 'Sin conexión al marcador · En este dispositivo'
-    if (result) $('regionResult').textContent = 'No se pudo confirmar el envío. El resultado queda en este dispositivo.'
-  }
-  sendingScore = false
-  renderStandings()
-}
-
-function renderStandings() {
-  const rows = standings(sharedTotals ?? player.totals)
-  const leaders = rows.filter(row => row.leader).map(row => row.name)
-  const mine = player.regionChosen ? regionOf(player.province) : null
-  $('chooseRegion').textContent = shared && !player.contribute
-    ? 'Participar por mi región'
-    : mine ? 'Tu región · ' + mine : 'Elegir provincia'
-  $('leader').textContent = leaders.length === 0 ? '¡Suma los primeros aciertos para tu región!'
-    : leaders.length === 1 ? leaders[0] + ' lidera la clasificación'
-    : 'Empate en el primer puesto · ' + leaders.join(', ')
-  $('standings').replaceChildren()
-  for (const { name, games, hits, percent, leader } of rows) {
-    const row = document.createElement('li')
-    row.classList.toggle('leading', leader)
-    row.classList.toggle('mine', name === mine)
-    const label = document.createElement('span')
-    label.textContent = name
-    const bar = document.createElement('progress')
-    bar.max = 100
-    bar.value = percent ?? 0
-    bar.setAttribute('aria-label', name + ' · ' + hits + ' aciertos de ' + games * 10)
-    const value = document.createElement('b')
-    value.textContent = percent === null ? '—' : percent.toLocaleString('es-EC', { maximumFractionDigits: 2 }) + ' %'
-    const count = document.createElement('small')
-    count.textContent = games + (games === 1 ? ' partida' : ' partidas')
-    row.append(label, bar, value, count)
-    $('standings').append(row)
-  }
+function refreshHome() {
+  const today = challenge()
+  $('dailyLabel').textContent = today.complete ? number(today.points) + ' pts · Practicar' : 'Las mismas 10 para todos'
+  $('daily').classList.toggle('finished', today.complete)
+  cup.render()
+  cup.sync()
 }
 
 function previewRegion() {
@@ -183,7 +140,7 @@ $('settings').onsubmit = event => {
   player.province = $('location').value
   player.regionChosen = true
   player.contribute = Boolean(shared && $('contribute').checked)
-  renderStandings()
+  cup.render()
   player.avatar = Number(new FormData(event.target).get('avatar'))
   updateProfile()
   $('editor').close()
@@ -223,20 +180,31 @@ $('quit').onclick = () => {
 
 function show(id) {
   for (const view of ['home', 'game', 'result']) $(view).hidden = view !== id
-  if (id === 'home') syncScores()
+  if (id === 'home') refreshHome()
   window.scrollTo(0, 0)
 }
 
-function start(first) {
+function start(first, daily = null) {
   startMusic()
   const region = player.regionChosen ? regionOf(player.province) : null
-  round = { region, queue: newRound(bank, first), index: 0, correct: 0, xp: 0 }
+  round = {
+    region, daily, practice: Boolean(daily?.complete), id: daily?.id ?? roundId(),
+    queue: daily ? dailyRound(bank, daily.day) : newRound(bank, first),
+    index: 0, correct: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
+  }
+  $('mode').textContent = round.practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional'
   show('game')
   playSound(523, 784)
   renderQuestion()
 }
 
+function liveScore() {
+  $('run').textContent = 'Racha · ' + round.streak
+  $('livePoints').textContent = number(cupPoints(round)) + ' pts'
+}
+
 function renderQuestion() {
+  liveScore()
   const item = round.queue[round.index]
   round.locked = false
   $('counter').textContent = 'Pregunta ' + (round.index + 1) + ' de 10'
@@ -246,10 +214,11 @@ function renderQuestion() {
   $('answers').replaceChildren()
   $('feedback').replaceChildren()
   $('next').hidden = true
-  $('hint').hidden = false
+  $('hint').hidden = round.practice
   $('hint').disabled = player.coins < hintCost
   $('hint').title = $('hint').disabled ? 'No tienes suficientes monedas' : 'Descartar dos opciones'
-  shuffle(item.answers).forEach((value, i) => {
+  const choices = round.daily ? item.answers : shuffle(item.answers)
+  choices.forEach((value, i) => {
     const button = document.createElement('button')
     const letter = document.createElement('span')
     letter.textContent = 'ABCD'[i]
@@ -260,7 +229,8 @@ function renderQuestion() {
   })
   $('question').focus({ preventScroll: true })
   window.scrollTo(0, 0)
-  round.deadline = performance.now() + duration * 1000
+  round.started = performance.now()
+  round.deadline = round.started + duration * 1000
   runClock()
 }
 
@@ -279,7 +249,7 @@ function runClock() {
 }
 
 $('hint').onclick = () => {
-  if (round.locked || $('hint').disabled || player.coins < hintCost) return
+  if (round.practice || round.locked || $('hint').disabled || player.coins < hintCost) return
   if (performance.now() >= round.deadline) return answer(null)
   const wrong = [...$('answers').children].filter(b => b.value !== round.queue[round.index].correct)
   shuffle(wrong).slice(0, 2).forEach(button => {
@@ -301,12 +271,19 @@ function answer(value) {
   if (!seconds) value = null
   const item = round.queue[round.index]
   const right = value === item.correct
-  const points = right ? 100 + seconds * 5 : 0
+  const oldPoints = cupPoints(round)
   if (right) {
     round.correct++
-    round.xp += points
+    round.xp += 100 + seconds * 5
+    round.streak++
+    round.bestRun = Math.max(round.bestRun, round.streak)
+    if (performance.now() - round.started < 5000) round.fast++
     playSound(660, 880, 1047)
-  } else playSound(330, 220)
+  } else {
+    round.streak = 0
+    playSound(330, 220)
+  }
+  liveScore()
   for (const button of $('answers').children) {
     button.disabled = true
     if (button.value === item.correct || button.value === value) {
@@ -317,7 +294,7 @@ function answer(value) {
   }
   $('hint').hidden = true
   const title = document.createElement('b')
-  title.textContent = right ? '¡Correcto! +' + points + ' XP' : value === null ? 'Se acabó el tiempo' : '¡Sigue intentando!'
+  title.textContent = right ? '¡Correcto! +' + (cupPoints(round) - oldPoints) + ' pts' : value === null ? 'Se acabó el tiempo' : '¡Sigue intentando!'
   $('feedback').append(title, document.createTextNode(item.detail))
   $('next').textContent = round.index === 9 ? 'Ver resultados' : 'Siguiente'
   $('next').hidden = false
@@ -328,53 +305,53 @@ function answer(value) {
 $('next').onclick = () => {
   if (!round?.locked) return
   if (++round.index < 10) return renderQuestion()
-  const { correct, xp, region } = round
+  const finished = round
+  const { correct, xp, region, fast, bestRun, id, daily } = finished
+  const points = cupPoints(finished)
+  const practice = finished.practice || (daily && !finishChallenge(daily, points))
   round = null
   const before = level()
-  player.xp += xp
-  player.coins += correct * 5
-  player.best = Math.max(player.best, correct)
-  player.played++
-  record(player.totals, region, correct)
-  updateProfile()
-  renderStandings()
-  $('regionResult').textContent = region
-    ? region + ' · ' + correct + ' de 10 en el marcador de este dispositivo'
-    : 'Guarda tu provincia en el perfil para participar por tu región.'
-  if (shared && region && player.contribute) {
+  if (!practice) {
+    player.xp += xp
+    player.coins += correct * 5
+    player.points += points
+    player.best = Math.max(player.best, correct)
+    player.played++
+    rollWeek(player, calendar())
+    record(player.totals, region, correct, points)
+    record(player.weekly, region, correct, points)
+    updateProfile()
+    cup.render()
+  }
+  if (practice) {
+    $('regionResult').textContent = daily.day !== calendar().day
+      ? 'El reto cambió a medianoche. Puedes jugar el de hoy desde el inicio.'
+      : 'Práctica sin premios. Tu primer resultado de hoy se conserva.'
+  } else if (shared && region && player.contribute) {
     $('regionResult').textContent = 'Actualizando el marcador de ' + region + '…'
-    syncScores({ region, correct })
-  } else if (shared) {
-    $('regionResult').textContent = 'Para sumar aciertos al marcador público, activa la opción en tu perfil.'
+    cup.sync({ region, correct, fast, bestRun, id, daily: daily?.day ?? null })
+  } else {
+    $('regionResult').textContent = shared ? 'Para competir por tu región, activa la participación en tu perfil.'
+      : region ? region + ' · Marcador de este dispositivo' : 'Guarda tu provincia en el perfil para participar por tu región.'
   }
   $('summary').textContent = correct === 10 ? '¡Partida perfecta!' : correct >= 6 ? '¡Muy bien!' : '¡Reto completado!'
-  $('score').textContent = correct + ' de 10 aciertos · ' + player.province
+  $('score').textContent = correct + ' de 10 aciertos' + (region ? ' · ' + region : '')
+  $('finalPoints').textContent = number(points) + (practice ? ' pts de práctica' : ' puntos')
+  const bonuses = [correct * 100 + ' por aciertos']
+  if (fast) bonuses.push('+' + fast * 50 + ' por rapidez')
+  if (bestRun >= 3) bonuses.push('+' + (bestRun >= 5 ? 350 : 100) + ' por racha')
+  if (correct === 10) bonuses.push('+500 por el pleno')
+  $('breakdown').textContent = bonuses.join(' · ')
+  $('earned').parentElement.hidden = Boolean(practice)
   $('earned').textContent = '+' + xp + ' XP'
   $('reward').textContent = '+' + correct * 5 + ' monedas'
-  $('newLevel').textContent = level() > before ? '¡Subiste al nivel ' + level() + '!' : 'Nivel ' + level()
-  $('shared').textContent = ''
-  $('share').onclick = () => share(correct, xp)
+  $('newLevel').textContent = (level() > before ? '¡Subiste al nivel ' + level() + '!' : 'Nivel ' + level()) +
+    ' · ' + number(player.points) + ' pts personales'
+  $('replay').lastChild.textContent = daily ? 'Partida normal' : 'Volver a jugar'
+  shareResult({ correct, points, region, daily, practice })
   show('result')
   $('summary').focus({ preventScroll: true })
   playSound(523, 659, 784, 1047)
-}
-
-async function share(correct, xp) {
-  const text = 'EcuaTrivia 593 🇪🇨 · ' + correct + '/10 aciertos · ' + xp + ' XP · ' + player.province + ' · ' + location.href
-  if (navigator.share) {
-    try {
-      await navigator.share({ text })
-      return
-    } catch (error) {
-      if (error.name === 'AbortError') return
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(text)
-    $('shared').textContent = 'Resultado copiado'
-  } catch {
-    $('shared').textContent = text
-  }
 }
 
 categories.forEach((name, index) => {
@@ -394,7 +371,11 @@ async function loadBank() {
     const response = await fetch('./data/preguntas.json')
     if (!response.ok) throw new Error('No se pudo leer el banco')
     bank = prepareBank(await response.json())
-    for (const button of [$('play'), ...$('categories').children]) button.disabled = false
+    for (const button of [$('play'), $('daily'), ...$('categories').children]) button.disabled = false
+    if (location.hash === '#reto') {
+      $('daily').focus({ preventScroll: true })
+      $('daily').scrollIntoView({ block: 'center' })
+    }
   } catch {
     $('loadingError').hidden = false
   }
@@ -403,17 +384,18 @@ async function loadBank() {
 $('retry').onclick = loadBank
 $('back').onclick = () => show('home')
 $('play').onclick = $('replay').onclick = () => start()
+$('daily').onclick = () => start(undefined, challenge())
+$('scoring').onclick = () => openDialog('info')
 updateProfile()
-renderStandings()
-if (shared) {
-  $('scope').textContent = 'Cargando marcador compartido…'
-  syncScores()
-  window.addEventListener('online', () => syncScores())
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !$('home').hidden) syncScores()
-  })
-  setInterval(() => {
-    if (!document.hidden && !$('home').hidden) syncScores()
-  }, 60000)
-}
+refreshHome()
+window.addEventListener('online', refreshHome)
+window.addEventListener('storage', event => {
+  if (event.key === 'ecua593.reto' && !$('home').hidden) refreshHome()
+})
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !$('home').hidden) refreshHome()
+})
+setInterval(() => {
+  if (!document.hidden && !$('home').hidden) refreshHome()
+}, 60000)
 loadBank()

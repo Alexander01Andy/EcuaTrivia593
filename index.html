@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101639">
   <meta name="description" content="Pon a prueba lo que sabes de Ecuador. Juega diez preguntas de siete categorías, representa a tu provincia y sube de nivel.">
-  <title>EcuaTrivia 593 · Reto nacional</title>
+  <title>EcuaTrivia 593 · La batalla de las regiones</title>
   <link rel="icon" type="image/png" sizes="64x64" href="assets/condor-64.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/condor-180.png">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_EC">
   <meta property="og:url" content="https://alexander01andy.github.io/EcuaTrivia593/">
-  <meta property="og:title" content="EcuaTrivia 593 · ¿Cuánto sabes de Ecuador?">
-  <meta property="og:description" content="10 preguntas, 7 categorías y un reto para tu región. ¡Juega y comparte tu resultado!">
+  <meta property="og:title" content="EcuaTrivia 593 · La batalla de las regiones">
+  <meta property="og:description" content="¡Defiende a tu región en la Copa Nacional! Juega el reto diario y desafía a tus amigos.">
   <meta property="og:image" content="https://alexander01andy.github.io/EcuaTrivia593/assets/portada-593.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -44,6 +44,13 @@
       <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
       <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M10 1h4m-2 8v5l3 1m3-8 2-2"/></symbol>
+      <symbol id="calendar" viewBox="0 0 48 48">
+        <rect x="4" y="9" width="40" height="36" rx="8" fill="#b9bbff" stroke="#382795"/>
+        <rect x="4" y="6" width="40" height="35" rx="8" fill="white" stroke="none"/>
+        <path d="M4 17v-4q0-7 8-7h24q8 0 8 7v4" stroke="none" fill="#ff4463"/>
+        <path d="M14 4v7m20-7v7" stroke="#ffed87" stroke-width="5"/>
+        <path d="M24 19l3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1z" fill="#ffcf28" stroke="#ffa316" stroke-width="1.5"/>
+      </symbol>
       <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10q4 0 5 11 0 6-6 0H8q-6 6-6 0Q3 5 7 5Z"/><path d="M6 11h4m-2-2v4m7-1v.1M18 10v.1"/></symbol>
     </defs>
   </svg>
@@ -64,13 +71,25 @@
     <p id="warning" role="status" hidden></p>
     <section id="home">
       <div class="hero">
-        <div class="tag"><svg><use href="#bolt"/></svg>Reto nacional</div>
+        <div class="tag"><svg><use href="#bolt"/></svg>Batalla de regiones</div>
         <h2>¿Cuánto sabes<br>de <strong>Ecuador?</strong></h2>
         <div class="facts"><svg><use href="#cards"/></svg>10 preguntas <i></i><svg><use href="#grid"/></svg>7 categorías</div>
         <button class="gold" id="play" disabled><svg><use href="#triangle"/></svg>¡Jugar ahora!</button>
       </div>
       <div id="loadingError" hidden role="alert">No se pudo cargar el banco de preguntas. <button id="retry">Reintentar</button></div>
 
+      <div class="modes">
+        <button id="daily" disabled>
+          <svg class="calendar"><use href="#calendar"/></svg>
+          <span>Reto diario<small id="dailyLabel">Las mismas 10 para todos</small></span>
+          <svg class="chevron"><use href="#down"/></svg>
+        </button>
+        <button id="cup">
+          <span class="art trophy"></span>
+          <span>Copa Nacional<small id="cupLabel">Ver clasificación</small></span>
+          <svg class="chevron"><use href="#down"/></svg>
+        </button>
+      </div>
       <div class="player panel">
         <button class="identity" id="profile" aria-label="Editar perfil y provincia">
           <span class="avatar" id="portrait"><span><svg><use href="#edit"/></svg></span></span>
@@ -92,14 +111,26 @@
         <div class="leader-header">
           <span class="art trophy"></span>
           <div>
-            <h2 id="regionTitle">Aciertos por región</h2>
+            <h2 id="regionTitle" tabindex="-1">Copa Nacional</h2>
             <p id="scope">En este dispositivo</p>
           </div>
           <button id="chooseRegion" class="chip">Elegir provincia</button>
         </div>
+        <div class="filters">
+          <div class="switch" id="period" role="group" aria-label="Periodo de la Copa">
+            <button data-period="totals" aria-pressed="true">Histórico</button>
+            <button data-period="weekly" aria-pressed="false">Esta semana</button>
+          </div>
+          <div class="switch" id="metric" role="group" aria-label="Ordenar por">
+            <button data-metric="points" aria-pressed="true">Puntos</button>
+            <button data-metric="percent" aria-pressed="false">Precisión</button>
+          </div>
+        </div>
         <p id="leader" role="status"></p>
         <ol id="standings"></ol>
-        <p class="note">Cada partida terminada suma 10 preguntas. Gana la región con mayor porcentaje de aciertos.</p>
+        <p class="note" id="rankingNote"></p>
+        <p class="previous" id="champions" hidden></p>
+        <button class="how" id="scoring">¿Cómo se suman los puntos?</button>
       </section>
     </section>
 
@@ -110,6 +141,7 @@
         <span class="clock"><svg><use href="#time"/></svg><span id="timer"></span></span>
       </div>
       <progress id="timebar" max="20" value="20" aria-label="Tiempo restante"></progress>
+      <div class="scoreline"><span id="mode"></span><span id="run"></span><b id="livePoints"></b></div>
       <div class="topic"><span class="art" id="illustration"></span><span id="category"></span></div>
       <h2 id="question" tabindex="-1"></h2>
       <div id="answers"></div>
@@ -122,11 +154,17 @@
       <span class="art trophy"></span>
       <h2 id="summary" tabindex="-1"></h2>
       <p id="score"></p>
+      <strong id="finalPoints"></strong>
+      <p id="breakdown" class="note"></p>
       <div class="prizes"><span id="earned"></span><span id="reward"></span></div>
       <p id="newLevel"></p>
       <p class="note" id="regionResult" role="status"></p>
       <button class="gold" id="replay"><svg><use href="#triangle"/></svg>Volver a jugar</button>
       <div class="actions"><button id="share">Compartir</button><button id="back">Ir al inicio</button></div>
+      <div class="social">
+        <a id="facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M14 22v-9h3l.5-3.5H14V7q0-2 2-2h2V2l-3-.2q-5 0-5 5V9.5H7V13h3v9Z"/></svg>Facebook</a>
+        <a id="whatsapp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a9 9 0 1 1 4 4l-6 2z"/><path d="M8 8q1 6 7 7M8 8l1 2m4 4 2 1" stroke-width="3"/></svg>WhatsApp</a>
+      </div>
       <p role="status" id="shared"></p>
     </section>
   </main>
@@ -138,7 +176,7 @@
       <label>Alias<input id="nickname" autocomplete="nickname" maxlength="24" placeholder="Explorador593"></label>
       <label>Provincia o residencia<select id="location"></select></label>
       <p class="note" id="regionPreview"></p>
-      <label id="participation" hidden><input type="checkbox" id="contribute"> Participar en el marcador público. Solo se envían mi región y mis aciertos al terminar cada partida.</label>
+      <label id="participation" hidden><input type="checkbox" id="contribute"> Participar en la Copa Nacional. Se envían mi región, aciertos, rapidez, racha, fecha del reto y un código aleatorio de la partida. Mi alias queda en este dispositivo.</label>
       <fieldset><legend>Elige tu avatar</legend><div id="avatars"></div></fieldset>
       <button class="gold">Guardar perfil</button>
     </form>
@@ -148,7 +186,12 @@
     <h2 id="infoTitle">Cómo jugar</h2>
     <p>Empieza al azar o toca una categoría. Cada partida tiene 10 preguntas de las 7 categorías. Tienes 20 segundos para cada respuesta.</p>
     <h3>Música y regiones</h3>
-    <p>La nota musical activa o pausa la música. El altavoz controla los efectos. En tu perfil, elige tu provincia y marca «Participar en el marcador público» para sumar aciertos a tu región.</p>
+    <p>La nota musical activa o pausa la música. El altavoz controla los efectos. En tu perfil, elige tu provincia y marca «Participar en la Copa Nacional» para sumar aciertos a tu región.</p>
+    <h3>La batalla de las regiones</h3>
+    <p>Ganas 100 puntos por acierto y 50 más si respondes en menos de 5 segundos. Llegar a 3 aciertos seguidos suma 100 extra y llegar a 5 suma otros 250. Cada bono de racha se gana una vez por partida. Un 10/10 suma 500 más.</p>
+    <p>El campeonato semanal se decide por puntos y admite empates. Cada lunes a las 00:00 de Ecuador continental empieza otra semana. El histórico se conserva.</p>
+    <h3>Reto diario</h3>
+    <p>Todos reciben las mismas 10 preguntas. Solo la primera partida terminada del reto por navegador y día da puntos, monedas y XP. Después puedes practicar gratis. Las partidas normales siguen sumando.</p>
     <h3>Experiencia y niveles</h3>
     <p>Cada acierto suma 100 XP y 5 XP por segundo restante. Subes un nivel por cada 1000 XP.</p>
     <h3>Monedas y comodín</h3>

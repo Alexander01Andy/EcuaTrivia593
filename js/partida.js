@@ -8,10 +8,10 @@ export const places = [
   'Sucumbíos', 'Tungurahua', 'Zamora Chinchipe', 'Ecuatorianos en el extranjero'
 ]
 
-export function shuffle(items) {
+export function shuffle(items, random = Math.random) {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
+    const j = Math.floor(random() * (i + 1))
     ;[copy[i], copy[j]] = [copy[j], copy[i]]
   }
   return copy
@@ -33,13 +33,24 @@ export function prepareBank(rows) {
   return pools
 }
 
-export function newRound(pools, first) {
+export function newRound(pools, first, random = Math.random) {
   // Una por categoría y tres adicionales de categorías distintas, sin reemplazo.
   const ids = [...pools.keys()]
-  const draws = pools.map(pool => shuffle(pool))
-  const order = shuffle([...ids, ...shuffle(ids).slice(0, 3)])
+  const draws = pools.map(pool => shuffle(pool, random))
+  const order = shuffle([...ids, ...shuffle(ids, random).slice(0, 3)], random)
   if (first !== undefined) order.unshift(...order.splice(order.indexOf(first), 1))
   return order.map(id => draws[id].pop())
+}
+
+// Una semilla por fecha para que todos reciban las mismas preguntas y opciones.
+export function dailyRound(pools, day) {
+  let seed = Number(day.replaceAll('-', ''))
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  return newRound(pools, undefined, random).map(item =>
+    ({ ...item, answers: shuffle(item.answers, random) }))
 }
 
 export function readProfile(data) {
@@ -56,6 +67,10 @@ export function readProfile(data) {
     music: data?.music === true,
     contribute: data?.contribute === true,
     regionChosen: data?.regionChosen === true && places.includes(data.province),
-    totals: readTotals(data?.totals)
+    points: count(data?.points),
+    totals: readTotals(data?.totals),
+    week: data?.week,
+    weekly: readTotals(data?.weekly),
+    previous: readTotals(data?.previous)
   }
 }
