@@ -1,0 +1,111 @@
+/* Modos de juego */
+#playStyles {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(12px,2vw,18px); margin-bottom: 22px;
+}
+#playStyles button {
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: 21px; border: 1px solid #ffffff5e;
+  background: linear-gradient(135deg,#068b99,#07518b);
+  box-shadow: inset 0 2px #ffffff38,0 5px #07395c,0 8px #0e1130;
+  text-shadow: 0 2px 3px #0b1546a1; gap: 12px;
+  min-height: 122px; justify-content: space-between; padding: 10px 5% 10px 44%;
+  text-align: left;
+}
+#playStyles #study {
+  background: linear-gradient(135deg,#ad4ec5,#5b30a8);
+  box-shadow: inset 0 2px #ffffff38,0 5px #391c76,0 8px #0e1130;
+}
+#playStyles b { display: block; font: 1000 clamp(20px,2.4vw,27px)/1.1 var(--display); letter-spacing: -.03em }
+#playStyles small { display: block; margin-top: 4px; font-size: 15px; color: #f5f2ff }
+#playStyles svg { color: #ffe365; filter: drop-shadow(0 2px #412448); width: 23px }
+#playStyles .picture {
+  position: absolute; z-index: -1; left: 0; width: 45%; border-radius: 0;
+  mask-image: linear-gradient(90deg,black 70%,transparent);
+}
+#modeArt:has(.picture) { background: none }
+#modeArt .picture { width: 100%; border-radius: inherit }
+@media(max-width:850px) {
+  #playStyles button { padding: 0 0 10px; text-align: center; flex-direction: column; gap: 0; justify-content: end; border-radius: 17px }
+  #playStyles .picture { width: 100%; position: relative; margin-bottom: -11px; mask-image: linear-gradient(black 68%,transparent) }
+  #playStyles b { font-size: clamp(17px,5vw,24px) }
+  #playStyles small { font-size: clamp(12px,3.4vw,16px); margin-top: 2px }
+  #playStyles svg { display: none }
+}
+
+/* Visor. El reloj sigue contando durante la ampliación. */
+#zoom {
+  display: flex; position: absolute; inset: 0; z-index: 1; align-items: start;
+  justify-content: end; padding: 7px; color: white; border-radius: inherit;
+}
+#zoom:focus-visible { outline-offset: -4px }
+#zoom svg { width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: #080e36c9; border: 1px solid #ffffff73 }
+#zoom:hover,#zoom:active { transform: none }
+#gallery { width: min(94%,650px); padding: 18px }
+#galleryTitle { font-size: clamp(17px,4vw,23px); text-wrap: balance; min-height: 42px; margin: 0 40px 10px 0 }
+#galleryArt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 15px; overflow-wrap: anywhere }
+#galleryArt .picture { width: 100%; margin: 0 auto 4px }
+#galleryArt > .picture { grid-column: span 2; max-width: 90svh }
+#galleryArt > .picture.food { aspect-ratio: 16/15; max-width: 64svh }
+#galleryArt > .food::before { inset-block: -2.5% }
+#galleryArt:has(span) > .picture { max-width: 39svh }
+#gallery .chip { font-size: 16px; margin-top: 12px; position: sticky; bottom: 0 }
+#galleryTime { color: var(--gold); font-variant-numeric: tabular-nums }
+
+/* La imagen principal se muestra entera en el reto visual. */
+#game.observing #topic { height: clamp(140px,26svh,260px) }
+.observing #scene { width: 100%; mask-image: none }
+.observing #scene .picture { width: min(100%,150cqh); border-radius: 12px }
+.observing #scene .food { width: min(100%,107cqh); aspect-ratio: 16/15 }
+.observing #scene .food::before { inset-block: -2.5% }
+#game.observing .subject {
+  display: block; width: auto; position: absolute; bottom: 6px; left: 6px; font-size: 14px;
+  background: #090f36d9; padding: 5px 10px; border-radius: 10px; letter-spacing: 0;
+}
+.observing .subject .art,.studying .clock svg { display: none }
+.studying .aidButtons { grid-template-columns: repeat(2,minmax(0,1fr)) }
+#clue summary { cursor: pointer; color: #ffe471; font-size: 15px; padding: 6px 0 }
+#clue p { color: #dbeaff; font-size: 15px; text-wrap: balance }
+#game.observing #question { font-size: clamp(18px,4.9vw,26px) }
+#game.observing #answers,#game #answers:has(.picture) {
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 10px;
+}
+#game.observing #answers button { padding: 9px; gap: 7px; line-height: 1.12; font-size: clamp(14px,3.9vw,18px) }
+#game #answers button:has(.picture) {
+  position: relative; flex-direction: column; padding: 5px 5px 7px;
+  gap: 5px; font-size: clamp(14px,3.9vw,18px); line-height: 1.1; text-align: center;
+}
+#game #answers button:has(.picture) span {
+  position: absolute; left: 8px; top: 8px; z-index: 1; box-shadow: 0 0 0 2px #fff,0 2px 5px #09154178;
+}
+#game #answers .picture { width: 100%; height: clamp(70px,12svh,134px); border-radius: 10px; container-type: size }
+#game #answers .picture::before {
+  inset: auto; top: 50%; left: 50%; transform: translate(-50%,-50%); width: max(103%,155cqh); aspect-ratio: 1.5;
+}
+#game #answers .food::before { aspect-ratio: 16/15 }
+/* Extiende los colores en las bandas laterales sin recortar el sujeto. */
+#game #answers .picture::before { filter: blur(6px); opacity: .8 }
+#game #answers .picture::after {
+  content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: var(--image) var(--position) / var(--size) no-repeat;
+  width: min(105%,157cqh); aspect-ratio: 1.5;
+  mask-image: linear-gradient(90deg, transparent,black 10% 90%,transparent)
+}
+#game #answers .food::after { width: min(105%,120cqh); aspect-ratio: 16/15 }
+#clue summary { list-style: none }
+#clue summary::-webkit-details-marker { display: none }
+#clue summary::before { content: "+"; margin-right: 5px }
+#clue[open] summary::before { content: "−" }
+@media (max-width:760px) {
+  #game.observing #answers span { height: 25px; min-width: 25px; font-size: 14px }
+  #game.observing #answers button { min-height: 59px; padding: 7px 5px }
+  #game.observing #topic { height: clamp(130px,24svh,230px) }
+  #game #answers button:has(.picture) span { min-width: 24px; height: 24px; font-size: 13px }
+  #game #answers .picture { height: clamp(68px,12.4svh,112px) }
+  #game.studying .clock { font-size: 14px }
+}
+@media (max-height:690px) and (max-width:760px) {
+  #game.observing #topic { height: 23svh }
+  #game.observing #answers button { min-height: 49px }
+  #game.observing #question { font-size: 17px }
+}

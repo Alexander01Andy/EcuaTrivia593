@@ -25,7 +25,8 @@
   <link rel="stylesheet" href="css/juego.css?v=9">
   <link rel="stylesheet" href="css/aventuras.css?v=9">
   <link rel="stylesheet" href="css/avisos.css?v=11">
-  <script type="module" src="js/juego.js?v=11"></script>
+  <link rel="stylesheet" href="css/visual.css?v=12">
+  <script type="module" src="js/juego.js?v=12"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -108,6 +109,16 @@
           <span class="bannerAction"><span id="dailyLabel">Jugar el reto</span><svg><use href="#down"/></svg></span>
         </button>
       </div>
+      <section id="playStyles" aria-label="Más modos de juego">
+        <button id="visual" disabled aria-haspopup="dialog">
+          <span><b>Ojo de águila</b><small>Adivina por la imagen</small></span>
+          <svg aria-hidden="true"><use href="#triangle"/></svg>
+        </button>
+        <button id="study" disabled aria-haspopup="dialog">
+          <span><b>Sin apuro</b><small>Practica sin reloj</small></span>
+          <svg aria-hidden="true"><use href="#triangle"/></svg>
+        </button>
+      </section>
       <div class="player panel">
         <button class="identity" id="profile" aria-label="Editar perfil y provincia">
           <span class="avatar" id="portrait"><span><svg><use href="#edit"/></svg></span></span>
@@ -171,10 +182,14 @@
       <progress id="timebar" max="20" value="20" aria-label="Tiempo restante"></progress>
       <div class="scoreline"><span id="mode"></span><span id="run"></span><b id="livePoints"></b></div>
       <div class="topic" id="topic">
+        <button id="zoom" aria-haspopup="dialog" aria-label="Ampliar imágenes" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+        </button>
         <div id="scene" aria-hidden="true"></div>
         <div class="subject"><span class="art" id="illustration"></span><span id="category"></span></div>
       </div>
       <h2 id="question" tabindex="-1"></h2>
+      <details id="clue" hidden><summary>Ver pista</summary><p></p></details>
       <section id="lifelines" aria-label="Comodines">
         <div class="aidHeader">
           <button id="aidHelp" aria-label="Cómo usar los comodines">Comodines <svg aria-hidden="true"><use href="#help"/></svg></button>
@@ -286,6 +301,12 @@
     <div id="landmark"></div>
     <button class="gold" id="visit">¡Vamos de viaje!</button>
   </dialog>
+  <dialog id="gallery" aria-labelledby="galleryTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="galleryTitle"></h2>
+    <div id="galleryArt"></div>
+    <button class="chip close">Volver a la pregunta <b id="galleryTime"></b></button>
+  </dialog>
   <dialog class="adventure" id="modeDialog" aria-labelledby="modeTitle">
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
     <h2 id="modeTitle"></h2>
@@ -348,6 +369,8 @@
   <dialog id="aidInfo" aria-labelledby="aidTitle">
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
     <h2 id="aidTitle">Comodines</h2>
+    <p id="studyHelp" hidden>En «Sin apuro» puedes usar 50/50 para descartar dos opciones o 2 intentos para volver a elegir si fallas. Elige uno por pregunta. Ambos son gratis.</p>
+    <div id="timedHelp">
     <p>Elige uno antes de responder. El reloj está en pausa mientras lees esta ayuda.</p>
     <h3>50/50 · 15 monedas</h3>
     <p>Descarta dos opciones incorrectas.</p>
@@ -356,13 +379,15 @@
     <h3>2 intentos · 20 monedas</h3>
     <p>Si fallas, elige otra respuesta antes de que se agote el tiempo. El segundo intento conserva tu racha si aciertas y no da bono de rapidez.</p>
     <p>El gasto se descuenta al tocar el comodín. Los comodines de la ruleta y los cofres se usan primero. En las prácticas y los duelos todos son gratis.</p>
+    </div>
     <button class="gold close">Seguir jugando</button>
   </dialog>
   <dialog id="info" aria-labelledby="infoTitle">
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
     <h2 id="infoTitle">Cómo jugar</h2>
-    <p>Empieza al azar o toca una categoría. Cada partida tiene 10 preguntas de las 7 categorías. Tienes 20 segundos para cada respuesta.</p>
-    <p>Las ilustraciones acompañan la pregunta. Al responder verás la solución y al final podrás repasar las diez tarjetas.</p>
+    <p>Empieza al azar o toca una categoría. Cada partida tiene 10 preguntas de las 7 categorías. Tienes 20 segundos por respuesta, salvo en «Sin apuro».</p>
+    <p>En «Ojo de águila» la imagen es tu pista. Toca la lupa para ver las ilustraciones en grande. El reloj sigue corriendo. También puedes abrir la pista escrita.</p>
+    <p>En «Sin apuro» practicas sin reloj, con 50/50 y 2 intentos gratis. Al terminar cualquier partida puedes repasar las diez respuestas.</p>
     <h3>Música y regiones</h3>
     <p>La nota musical activa o pausa la música. El altavoz controla los efectos. En tu perfil, elige tu provincia y marca «Participar en la Copa Nacional» para sumar aciertos a tu región.</p>
     <h3>La batalla de las regiones</h3>

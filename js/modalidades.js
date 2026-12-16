@@ -1,8 +1,11 @@
+import { visual } from '../data/visual.js'
 import { football } from '../data/tri.js'
 import { shuffle, newRound } from './partida.js?v=9'
 
-export const modeNames = {tri:'La Tri',culture:'Modo ñaño',tour:'Recorre Ecuador',duel:'Reta a tu pana'}
+export const modeNames = {visual:'Ojo de águila',study:'Sin apuro',tri:'La Tri',culture:'Modo ñaño',tour:'Recorre Ecuador',duel:'Reta a tu pana'}
 export function themed(bank,kind,province) {
+  if (kind==='visual') return newRound(bank.map((_,id)=>visual.filter(item=>item.id===id)))
+  if (kind==='study') return newRound(bank)
   if (kind==='tri') {
     const groups = bank.map((_,id)=>football.filter(item=>item.id===id))
     const pool=shuffle(groups[4])
@@ -40,7 +43,7 @@ export function duelHash(queue,points) {
 export function parseDuel(hash,bank) {
   const match=/^#pana=(\d{1,4})-([a-z0-9]{30})$/.exec(hash)
   if(!match || Number(match[1])>2350 || Number(match[1])%50) return null
-  const items = new Map([...bank.flat(),...football].map(item=>[item.code,item]))
+  const items = new Map([...bank.flat(),...football,...visual].map(item=>[item.code,item]))
   const queue=[]
   for(const segment of match[2].match(/.../g)){
     const value=parseInt(segment,36)

@@ -1,6 +1,7 @@
 // Cada lámina WebP se comparte en memoria entre preguntas y opciones.
-// Los recortes son decorativos. Siempre se puede jugar solo con el texto.
+// El modo visual también ofrece una pista de texto si no llega la imagen.
 const sheets = new Map()
+let currentTile
 const tones = ['#9d4008','#1854ac','#7436af','#af2747','#00774e','#006f80','#a82480']
 const $ = id => document.getElementById(id)
 
@@ -45,9 +46,38 @@ export function showPicture(item, answered = false) {
   const { prompt, reveal } = item.pictures
   $('topic').style.setProperty('--tone',tones[item.id])
   if (!answered || prompt !== reveal) {
-    $('scene').replaceChildren(illustration(answered ? reveal : prompt))
+    const art = answered ? reveal : prompt
+    const tile = illustration(art)
+    $('zoom').hidden = true
+    $('scene').replaceChildren(tile)
+    const revealClue = () => {
+      if (item.clue && !answered && !$('clue').hidden && currentTile === tile) $('clue').open = true
+    }
+    currentTile = tile
+    const delay = item.clue && !answered ? setTimeout(revealClue,2500) : null
+    load(art.sheet).then(url => {
+      clearTimeout(delay)
+      if (!url) revealClue()
+      if (tile.isConnected && url) $('zoom').hidden = false
+    })
   }
   if (!answered) load(reveal.sheet)
+}
+
+export function enlarge(item, answered) {
+  const {prompt,reveal,choices} = item.pictures
+  $('galleryTitle').textContent = item.question
+  const art = $('galleryArt')
+  art.replaceChildren(illustration(answered ? reveal : prompt))
+  if (choices) {
+    item.answers.forEach((value,i) => {
+      const caption = document.createElement('span')
+      caption.append(illustration(choices[value]),'ABCD'[i] + ' · ' + value)
+      art.append(caption)
+    })
+  }
+  $('gallery').showModal()
+  $('gallery').scrollTop = 0
 }
 
 export function review(queue, replies) {

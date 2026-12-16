@@ -1,17 +1,17 @@
 import { ranks, rankFor, reaction } from './rangos.js?v=9'
-import { lifelines } from './comodines.js?v=9'
+import { lifelines } from './comodines.js?v=12'
 import { facebookProfile } from './facebook.js'
 import { alertsFor } from './avisos.js?v=11'
-import { adventures } from './aventuras.js?v=11'
-import { modeNames, themed } from './modalidades.js'
+import { adventures } from './aventuras.js?v=12'
+import { modeNames, themed } from './modalidades.js?v=12'
 import { completeGame } from './premios.js'
 import { leagueProfile } from './ligas.js'
-import { illustration, showPicture, review } from './galeria.js'
+import { illustration, showPicture, enlarge, review } from './galeria.js?v=12'
 import { tournament, number, shared } from './torneo.js?v=6'
 import { calendar, cupPoints } from './copa.js'
 import { record, regionOf, rollWeek } from './regiones.js'
 import { challenge, finishChallenge, roundId } from './reto.js'
-import { shareResult } from './compartir.js'
+import { shareResult } from './compartir.js?v=12'
 import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=9'
 
 const $ = id => document.getElementById(id)
@@ -196,10 +196,10 @@ $('sound').onclick = () => {
 }
 
 function openDialog(id) {
-  if (round && !round.locked) {
+  if (round && !round.locked && !round.untimed) {
     tick()
     clearInterval(clock)
-    round.pausedAt = performance.now()
+    if (!round.locked) round.pausedAt = performance.now()
   }
   $(id).showModal()
 }
@@ -254,12 +254,20 @@ function start(first, daily = null, kind = '', provinceIndex = null, duel = null
     const drawn = kind ? themed(bank,kind,provinceIndex) : newRound(bank,first)
     queue = drawn.map(item => ({...item,original:item.answers,answers:shuffle(item.answers)}))
   }
+  const untimed = kind === 'study'
   round = {
-    queue, kind, provinceIndex, target:duel?.target, ticket:duel?.ticket,
-    duration, timeUsed: false, replies: [], region, daily, practice: Boolean(duel || daily?.complete), id: daily?.id ?? roundId(),
+    untimed, queue, kind, provinceIndex, target:duel?.target, ticket:duel?.ticket,
+    duration, timeUsed: false, replies: [], region, daily, practice: Boolean(untimed || duel || daily?.complete), id: daily?.id ?? roundId(),
     index: 0, correct: 0, mistakes: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
   }
   $('mode').textContent = modeNames[kind] || (round.practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional')
+  $('game').classList.toggle('studying',untimed)
+  $('game').classList.remove('urgent')
+  $('extraTime').hidden = $('timedHelp').hidden = untimed
+  $('studyHelp').hidden = !untimed
+  $('leave').querySelector('p').textContent = round.practice ? 'Perderás el progreso de esta ronda.' :
+    'Perderás las recompensas de esta ronda. Las monedas gastadas no se recuperan.'
+  $('timebar').hidden = untimed
   show('game')
   playSound(523, 784)
   renderQuestion()
@@ -277,6 +285,10 @@ function renderQuestion() {
   $('counter').textContent = 'Pregunta ' + (round.index + 1) + ' de 10'
   $('category').textContent = categories[item.id]
   artPosition($('illustration'), item.id)
+  $('game').classList.toggle('observing',Boolean(item.clue))
+  $('clue').hidden = !item.clue
+  $('clue').open = false
+  $('clue').querySelector('p').textContent = item.clue || ''
   showPicture(item)
   $('question').textContent = item.question
   $('answers').replaceChildren()
@@ -297,14 +309,25 @@ function renderQuestion() {
   })
   $('question').focus({ preventScroll: true })
   window.scrollTo(0, 0)
+  if (round.untimed) {
+    $('timer').textContent = 'Sin reloj'
+    round.deadline = Infinity
+    return
+  }
   round.started = performance.now()
   round.deadline = round.started + duration * 1000
   runClock()
 }
 
+$('zoom').onclick = () => {
+  $('galleryTime').textContent = round.locked || round.untimed ? '' : $('timer').textContent
+  enlarge(round.queue[round.index], round.locked)
+}
+
 function tick() {
   const remaining = Math.max(0, round.deadline - performance.now()) / 1000
   $('timer').textContent = Math.ceil(remaining) + ' s'
+  if ($('gallery').open) $('galleryTime').textContent = $('timer').textContent
   $('timebar').value = remaining
   $('game').classList.toggle('urgent', remaining <= 5)
   if (!remaining) answer(null)
@@ -325,6 +348,8 @@ function answer(button) {
   if (value !== null && value !== item.correct && aids.retry(button)) return
   round.locked = true
   clearInterval(clock)
+  if ($('gallery').open) $('gallery').close()
+  $('clue').hidden = true
   round.replies.push(value)
   showPicture(item,true)
   const right = value === item.correct
@@ -334,7 +359,7 @@ function answer(button) {
     round.xp += 100 + Math.min(seconds,duration) * 5
     round.streak++
     round.bestRun = Math.max(round.bestRun, round.streak)
-    if (!round.retried && now - round.started < 5000) round.fast++
+    if (!round.untimed && !round.retried && now - round.started < 5000) round.fast++
     playSound(660, 880, 1047)
   } else {
     round.streak = 0
@@ -404,6 +429,8 @@ $('next').onclick = () => {
   }
   if (finished.kind === 'duel') {
     $('regionResult').textContent = 'Tú · ' + points + ' pts   /   Tu pana · ' + finished.target + ' pts'
+  } else if (finished.untimed) {
+    $('regionResult').textContent = 'Práctica sin reloj ni premios. Repasa las preguntas a tu ritmo.'
   } else if (practice) {
     $('regionResult').textContent = daily.day !== calendar().day
       ? 'El reto cambió a medianoche. Puedes jugar el de hoy desde el inicio.'
@@ -433,11 +460,11 @@ $('next').onclick = () => {
     ' · ' + number(player.points) + ' pts personales'
   const rank = rankFor(level())
   $('resultRank').textContent = (rank !== rankFor(before) ? '¡Nuevo rango! ' : '') + rank.title
-  $('replay').lastChild.textContent = daily || practice ? 'Partida normal' : 'Volver a jugar'
-  $('replay').onclick = () => start(undefined,null,practice ? '' : finished.kind,finished.provinceIndex)
+  $('replay').lastChild.textContent = finished.untimed ? 'Seguir practicando' : daily || practice ? 'Partida normal' : 'Volver a jugar'
+  $('replay').onclick = () => start(undefined,null,practice && !finished.untimed ? '' : finished.kind,finished.provinceIndex)
   adventure.result(finished,points,practice,stamped)
   $('reviewButton').onclick = () => review(finished.queue,finished.replies)
-  shareResult({ correct, points, region, daily, practice })
+  shareResult({ correct, points, region, daily, practice, kind:finished.kind })
   show('result')
   $('summary').focus({ preventScroll: true })
   playSound(523, 659, 784, 1047)

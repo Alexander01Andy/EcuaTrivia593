@@ -12,9 +12,10 @@ async function test(browser) {
   await page.waitForSelector('#scene .visible')
   await page.evaluate(async () => {
     const { prepareBank } = await import('./js/partida.js?v=9')
-    const { illustration, showPicture } = await import('./js/galeria.js')
+    const { illustration, showPicture } = await import('./js/galeria.js?v=12')
     const bank = prepareBank(await (await fetch('./data/preguntas.json')).json()).flat()
     bank.push(...(await import('./data/tri.js')).football)
+    bank.push(...(await import('./data/visual.js')).visual)
     await document.fonts.ready
     window.checkCards = async () => {
       const bad = []
@@ -28,6 +29,7 @@ async function test(browser) {
       }
       for (const item of bank) {
         heading.textContent = item.question
+        document.getElementById('game').classList.toggle('observing',Boolean(item.clue))
         showPicture(item)
         choices.forEach((button,i) => {
           button.replaceChildren(button.firstChild)
@@ -73,7 +75,7 @@ async function test(browser) {
   await offline.click('#answers button:first-child')
   await offline.click('#next')
   assert.equal(await offline.textContent('#counter'),'Pregunta 2 de 10')
-  console.log('623 preguntas y soluciones ilustradas en cuatro anchos. Partida sin imágenes correcta.')
+  console.log('658 preguntas y soluciones ilustradas en cuatro anchos. Partida sin imágenes correcta.')
 }
 
 ;(async()=>{

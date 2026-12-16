@@ -15,6 +15,10 @@ export function lifelines({current, player, updateProfile, tick, playSound, shuf
     let available = false
     for (const [id,aid] of Object.entries(aids)) {
       const button = $(id)
+      if (id === 'extraTime' && round.untimed) {
+        button.disabled = true
+        continue
+      }
       const active = round.aid === id
       const spent = id === 'extraTime' && round.timeUsed
       const price = cost(id)
