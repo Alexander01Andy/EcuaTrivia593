@@ -4,11 +4,22 @@ Juego de preguntas sobre Ecuador para [GitHub Pages](https://alexander01andy.git
 
 ## Jugar
 
-Pulsa **¡Jugar ahora!** para comenzar al azar o elige la tarjeta de la primera categoría. Cada ronda incluye una pregunta de cada una de las siete categorías y tres adicionales de categorías distintas. Se mezclan las diez preguntas y sus opciones sin repetir enunciados. Si elegiste una categoría, su primera pregunta pasa al inicio.
+Pulsa **¡Jugar ahora!** para comenzar al azar o elige la tarjeta de la primera categoría. Cada ronda normal incluye una pregunta de cada una de las siete categorías y tres adicionales de categorías distintas. Se mezclan las diez preguntas y sus opciones sin repetir enunciados. Si elegiste una categoría, su primera pregunta pasa al inicio.
 
 Cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segundo restante y 5 monedas. Las recompensas se acreditan al terminar la partida y cada 1000 XP se sube un nivel. El saldo inicial es de 50 monedas. El máximo es de 200 XP por acierto, incluso con tiempo extra.
 
 Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
+
+## Aventuras
+
+- **Ruleta diaria** regala un giro al día con monedas o una carga de 50/50 o 2 intentos. El premio se guarda al girar. Las cargas se usan antes de cobrar monedas.
+- **Misiones** guarda tres cofres diarios. Termina una partida, acumula diez aciertos y encadena cuatro respuestas correctas. El primer cofre da cinco monedas por día de racha, hasta 35. Los otros dos sortean premios. El día cambia a las 00:00 de Ecuador continental.
+- **Reta a tu pana** prepara un enlace al terminar. Puedes copiarlo o abrir WhatsApp. El fragmento del enlace contiene los identificadores de las preguntas, el orden de las opciones y el puntaje. Quien lo recibe puede comparar resultados y retar de vuelta. El duelo es amistoso, con comodines gratis, sin recompensas ni envío de puntos. El enlace se puede modificar y el resultado del amigo solo se conoce si lo comparte.
+- **Recorre Ecuador** permite elegir una de las 24 provincias en el mapa o en la lista. Su capital abre la ronda. Con cinco aciertos ganas el sello y descubres un lugar turístico. El mapa simplificado usa datos de [Natural Earth](https://www.naturalearthdata.com/) de dominio público, con Galápagos en un recuadro. Las imágenes son ilustraciones de referencia de cada provincia.
+- **La Tri** tiene 23 preguntas adicionales de fútbol, historia y cultura de la hinchada, separadas del banco original. **Modo ñaño** pone a prueba tus conocimientos de fiestas, comidas y expresiones ecuatorianas. Ambos incluyen diez preguntas de siete categorías.
+- **Batalla de provincias**, **Orgullo migrante** y **Salón de la Fama** muestran las ligas semanales y mensuales en la versión publicada. Activa la Copa y las ligas en el perfil. Para el exterior, elige también el país de residencia.
+
+La primera respuesta correcta se celebra con una insignia animada de «¡Eres un duro, mi pana!». Si el dispositivo prefiere movimiento reducido, la insignia aparece fija. Cuando el navegador admite síntesis de voz, puedes activar la lectura de las frases en tu perfil. El navegador elige preferentemente una voz es-EC o utiliza otra voz en español disponible.
 
 ## Rangos del jugador
 
@@ -16,10 +27,10 @@ Toca el nombre de tu rango en el inicio para ver los ocho títulos y los XP que 
 
 | Nivel | Rango |
 | --- | --- |
-| 1–5 | Guagua sapo |
-| 6–10 | Pana pilas |
-| 11–20 | Ñaño sabiondo |
-| 21–30 | Chulla avión |
+| 1–5 | Sapo |
+| 6–10 | Pilas |
+| 11–20 | Sabiondo |
+| 21–30 | Avión |
 | 31–50 | Orgullo nacional |
 | 51–75 | Maestro tricolor |
 | 76–99 | Leyenda del Ecuador |
@@ -66,6 +77,10 @@ Al final de cada partida, WhatsApp prepara el resultado y el enlace. Facebook ab
 ## Estructura
 
 - `index.html` contiene las pantallas y diálogos.
+- `js/aventuras.js` y `css/aventuras.css` presentan las nueve tarjetas, el mapa y las recompensas.
+- `js/modalidades.js` arma las rondas temáticas y los duelos con `data/tri.js` y el banco de preguntas.
+- `data/mapa.js` define las provincias. `js/premios.js` gestiona misiones, rachas y premios locales.
+- `js/ligas.js` y `js/paises.js` gestionan las ligas y los países.
 - `css/juego.css` contiene el diseño adaptable y las animaciones.
 - `data/ilustraciones.js` asigna viñetas de `assets/preguntas/` a las filas del banco original. Si cambia el orden del banco hay que actualizar estas asignaciones y revisar las pruebas.
 - `js/galeria.js` carga las ilustraciones y crea el repaso de la partida.
@@ -92,6 +107,7 @@ Abre [el juego local](http://127.0.0.1:3000/). En otra terminal, con Node.js 22.
 
 ```sh
 node tests/partida.mjs
+node tests/aventuras.mjs
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium webkit
 export GAME_URL=http://127.0.0.1:3000/
@@ -100,9 +116,12 @@ node tests/comodines.cjs
 node tests/rangos.cjs
 node tests/ilustraciones.cjs
 node tests/avatares.cjs
+node tests/aventuras.cjs
+node tests/interacciones.cjs
+node tests/insignia.cjs
 ```
 
-La primera prueba compara la huella SHA-256 de los datos con el banco original y simula 10 000 partidas. La segunda usa Chromium y comprueba los controles, el perfil, las recompensas, el temporizador, la recuperación de errores y los tamaños de pantalla. Las pruebas de ilustraciones recorren las preguntas y soluciones en cuatro anchos, además de simular un fallo de carga de los dibujos. Las pruebas de avatares usan los perfiles móviles de Playwright en WebKit y Chromium para comprobar la forma circular del selector, la interacción táctil y la persistencia. Se puede indicar un ejecutable con `CHROMIUM` o `WEBKIT` y un directorio existente para las capturas con `CAPTURES`.
+La primera prueba compara la huella SHA-256 de los datos con el banco original y simula 10 000 partidas. La prueba de aventuras comprueba 720 rondas temáticas, las invitaciones, las rachas y los premios. La prueba de navegador usa Chromium y comprueba los controles, el perfil, las recompensas, el temporizador, la recuperación de errores y los tamaños de pantalla. Las pruebas de ilustraciones recorren las preguntas y soluciones en cuatro anchos, además de simular un fallo de carga de los dibujos. Las pruebas de avatares usan los perfiles móviles de Playwright en WebKit y Chromium para comprobar la forma circular del selector, la interacción táctil y la persistencia. Se puede indicar un ejecutable con `CHROMIUM` o `WEBKIT` y un directorio existente para las capturas con `CAPTURES`.
 
 ## Publicación
 
@@ -116,11 +135,14 @@ La nota musical activa o pausa la pieza instrumental original de 38,4 segundos. 
 
 La versión publicada en GitHub Pages consulta el [marcador regional](https://ecua593-marcador.ratedlemon128.chatgpt.site/regiones) de Sites al abrir el inicio y cada minuto mientras está visible. El servicio ejecuta `marcador/index.js` con una base D1 vinculada como `DB` y las migraciones ordenadas de `marcador/drizzle/`. Las actualizaciones del servidor se despliegan por separado. En otras direcciones el juego funciona con estadísticas locales.
 
-La participación es voluntaria. Al terminar se envían la región, los aciertos, cuántos fueron rápidos, la mejor racha, la fecha del reto si corresponde y un código aleatorio de la partida. El servicio calcula los puntos, guarda agregados regionales y rechaza códigos repetidos. Los códigos caducan a las 48 horas y se eliminan al procesar nuevos envíos. El alias, el avatar y la provincia se quedan en el navegador. Si falla la conexión, el juego indica que muestra datos del dispositivo. No se reenvían resultados antiguos. Los resultados se calculan en el navegador, por lo que este marcador es recreativo y no permite certificar una competición con premios.
+La participación es voluntaria. Al terminar se envían la región, los aciertos, cuántos fueron rápidos, la mejor racha, la fecha del reto si corresponde y un código aleatorio de la partida. El servicio calcula los puntos, guarda agregados regionales y rechaza códigos repetidos. Los códigos caducan a las 48 horas y se eliminan al procesar nuevos envíos. El alias y el avatar se quedan en el navegador. La provincia se conserva en el dispositivo salvo si también se activan las ligas. Si falla la conexión, el juego indica que muestra datos del dispositivo. No se reenvían resultados antiguos. Los resultados se calculan en el navegador, por lo que este marcador es recreativo y no permite certificar una competición con premios.
+
+Las ligas requieren una segunda autorización. Envían la provincia o el código de país y un código aleatorio de jugador que persiste en ese navegador. El servicio guarda por periodo el número de partidas y los puntos por equipo y por código en tablas separadas. Los datos agregados permanecen guardados sin fecha de caducidad. La ruta pública `/ligas` devuelve los equipos y los diez primeros puestos individuales, con empates, de la semana y mes actuales. Desactivar la opción detiene futuros envíos a las ligas. Los resultados regionales anteriores se mantienen y no se asignan retroactivamente a las ligas.
 
 Para verificar la API y dos jugadores independientes sin enviar resultados a un servicio real, usa Node.js 24 y Playwright.
 
 ```sh
 node tests/marcador.mjs
+node tests/ligas.mjs
 node tests/compartido.cjs
 ```

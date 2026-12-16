@@ -8,7 +8,7 @@ const aids = {
 export function lifelines({current, player, updateProfile, tick, playSound, shuffle}) {
   const panel = $('lifelines')
   const status = $('aidStatus')
-  const cost = id => current().practice ? 0 : aids[id].price
+  const cost = id => current().practice || player.adventure[id] ? 0 : aids[id].price
 
   function refresh(message) {
     const round = current()
@@ -19,7 +19,8 @@ export function lifelines({current, player, updateProfile, tick, playSound, shuf
       const spent = id === 'extraTime' && round.timeUsed
       const price = cost(id)
       const insufficient = player.coins < price
-      const label = active ? 'Usado' : spent ? 'Agotado' : price ? String(price) : 'Gratis'
+      const label = active ? 'Usado' : spent ? 'Agotado' : price ? String(price)
+        : !round.practice && player.adventure[id] ? '×' + player.adventure[id] : 'Gratis'
       button.disabled = Boolean(round.aid || spent || insufficient)
       button.classList.toggle('selected',active)
       button.querySelector('b').textContent = label
@@ -33,7 +34,7 @@ export function lifelines({current, player, updateProfile, tick, playSound, shuf
     }
     status.textContent = message || (!available ? 'Saldo insuficiente'
       : round.practice ? 'Gratis en práctica'
-      : player.coins < aids.hint.price ? 'Tiempo extra gratis' : 'Uno por pregunta')
+      : player.coins < aids.hint.price && !player.adventure.hint && !player.adventure.secondTry ? 'Tiempo extra gratis' : 'Uno por pregunta')
   }
 
   function begin() {
@@ -52,7 +53,10 @@ export function lifelines({current, player, updateProfile, tick, playSound, shuf
     const price = cost(id)
     if (player.coins < price) return
     round.aid = id
-    if (price) {
+    if (!round.practice && player.adventure[id]) {
+      player.adventure[id]--
+      updateProfile()
+    } else if (price) {
       player.coins -= price
       updateProfile()
     }

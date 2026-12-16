@@ -7,6 +7,7 @@ export function testDatabase(beforeUpgrade) {
   migrate('0000_regiones.sql')
   beforeUpgrade?.(db)
   migrate('0001_copa.sql')
+  migrate('0002_ligas.sql')
   const DB = {
     prepare(sql) {
       const statement = db.prepare(sql)

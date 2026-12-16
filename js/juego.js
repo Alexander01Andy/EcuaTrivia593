@@ -1,12 +1,16 @@
-import { ranks, rankFor, reaction } from './rangos.js'
-import { lifelines } from './comodines.js'
+import { ranks, rankFor, reaction } from './rangos.js?v=9'
+import { lifelines } from './comodines.js?v=9'
+import { adventures } from './aventuras.js'
+import { modeNames, themed } from './modalidades.js'
+import { completeGame } from './premios.js'
+import { leagueProfile } from './ligas.js'
 import { illustration, showPicture, review } from './galeria.js'
 import { tournament, number, shared } from './torneo.js?v=6'
 import { calendar, cupPoints } from './copa.js'
 import { record, regionOf, rollWeek } from './regiones.js'
 import { challenge, finishChallenge, roundId } from './reto.js'
 import { shareResult } from './compartir.js'
-import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=5'
+import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=9'
 
 const $ = id => document.getElementById(id)
 const storageKey = 'ecua593'
@@ -105,10 +109,27 @@ function artPosition(element, index) {
 }
 
 const cup = tournament(player)
+const league = leagueProfile(player)
+const adventure = adventures({player,updateProfile,start,playSound})
+const speech = window.speechSynthesis
+$('voiceInfo').hidden = !(speech && window.SpeechSynthesisUtterance)
+function say(phrase) {
+  if (!player.voice || !speech) return
+  try {
+    const voices = speech.getVoices().filter(v => /^es[-_]/i.test(v.lang))
+    const line = new SpeechSynthesisUtterance(phrase)
+    const voice = voices.find(v => /^es[-_]EC$/i.test(v.lang)) || voices.find(v => v.localService) || voices[0]
+    line.lang = voice?.lang || 'es-EC'
+    if (voice) line.voice = voice
+    speech.cancel()
+    speech.speak(line)
+  } catch { /* La partida continúa aunque el navegador bloquee la voz. */ }
+}
 const aids = lifelines({current: () => round, player, updateProfile, tick, playSound, shuffle})
 $('aidHelp').onclick = () => openDialog('aidInfo')
 
 function refreshHome() {
+  adventure.render()
   const today = challenge()
   const minutes = Math.ceil((Date.parse(today.day + 'T00:00:00-05:00') + 86400000 - Date.now()) / 60000)
   $('untilReset').textContent = 'Se renueva en ' + Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min'
@@ -143,6 +164,8 @@ $('chooseRegion').onclick = $('profile').onclick = () => {
   $('nickname').value = player.alias
   $('location').value = player.province
   $('contribute').checked = player.contribute
+  $('voice').checked = player.voice
+  league.open()
   previewRegion()
   $('avatars').querySelectorAll('input')[player.avatar].checked = true
   $('editor').showModal()
@@ -153,6 +176,7 @@ $('settings').onsubmit = event => {
   player.province = $('location').value
   player.regionChosen = true
   player.contribute = Boolean(shared && $('contribute').checked)
+  league.save()
   cup.render()
   player.avatar = Number(new FormData(event.target).get('avatar'))
   updateProfile()
@@ -214,15 +238,22 @@ function show(id) {
   window.scrollTo(0, 0)
 }
 
-function start(first, daily = null) {
+function start(first, daily = null, kind = '', provinceIndex = null, duel = null) {
   startMusic()
   const region = player.regionChosen ? regionOf(player.province) : null
+  let queue
+  if (duel) queue = duel.queue
+  else if (daily) queue = dailyRound(bank, daily.day)
+  else {
+    const drawn = kind ? themed(bank,kind,provinceIndex) : newRound(bank,first)
+    queue = drawn.map(item => ({...item,original:item.answers,answers:shuffle(item.answers)}))
+  }
   round = {
-    duration, timeUsed: false, replies: [], region, daily, practice: Boolean(daily?.complete), id: daily?.id ?? roundId(),
-    queue: daily ? dailyRound(bank, daily.day) : newRound(bank, first),
+    queue, kind, provinceIndex, target:duel?.target,
+    duration, timeUsed: false, replies: [], region, daily, practice: Boolean(duel || daily?.complete), id: daily?.id ?? roundId(),
     index: 0, correct: 0, mistakes: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
   }
-  $('mode').textContent = round.practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional'
+  $('mode').textContent = modeNames[kind] || (round.practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional')
   show('game')
   playSound(523, 784)
   renderQuestion()
@@ -246,7 +277,7 @@ function renderQuestion() {
   $('feedback').replaceChildren()
   $('next').hidden = true
   aids.begin()
-  const choices = round.daily ? item.answers : shuffle(item.answers)
+  const choices = item.answers
   choices.forEach((value, i) => {
     const button = document.createElement('button')
     const letter = document.createElement('span')
@@ -314,8 +345,27 @@ function answer(button) {
   }
   $('lifelines').hidden = true
   const title = document.createElement('b')
-  title.textContent = right ? reaction(true,round.correct) + ' +' + (cupPoints(round) - oldPoints) + ' pts'
+  const phrase = right ? reaction(true,round.correct)
     : value === null ? 'Se acabó el tiempo' : reaction(false,++round.mistakes)
+  const bonus = right ? ' +' + (cupPoints(round) - oldPoints) + ' pts' : ''
+  if (phrase === '¡Eres un duro, mi pana!') {
+    title.className = 'celebration'
+    const logo = document.createElement('span')
+    logo.className = 'cheerLogo'
+    const [top,bottom] = phrase.split(', ')
+    for (const text of [top + ',', ' ' + bottom]) {
+      const line = document.createElement('span')
+      line.textContent = text
+      logo.append(line)
+    }
+    const points = document.createElement('span')
+    points.className = 'bonus'
+    points.textContent = bonus
+    title.append(logo,points)
+  } else {
+    title.textContent = phrase + bonus
+  }
+  say(phrase)
   $('feedback').append(title, document.createTextNode(item.detail))
   $('next').textContent = round.index === 9 ? 'Ver resultados' : 'Siguiente'
   $('next').hidden = false
@@ -332,30 +382,37 @@ $('next').onclick = () => {
   const practice = finished.practice || (daily && !finishChallenge(daily, points))
   round = null
   const before = level()
+  let stamped = false
   if (!practice) {
     player.xp += xp
     player.coins += correct * 5
     player.points += points
     player.best = Math.max(player.best, correct)
     player.played++
+    stamped = completeGame(player.adventure,finished)
     rollWeek(player, calendar())
     record(player.totals, region, correct, points)
     record(player.weekly, region, correct, points)
     updateProfile()
     cup.render()
   }
-  if (practice) {
+  if (finished.kind === 'duel') {
+    $('regionResult').textContent = 'Tú · ' + points + ' pts   /   Tu pana · ' + finished.target + ' pts'
+  } else if (practice) {
     $('regionResult').textContent = daily.day !== calendar().day
       ? 'El reto cambió a medianoche. Puedes jugar el de hoy desde el inicio.'
       : 'Práctica sin premios. Tu primer resultado de hoy se conserva.'
   } else if (shared && region && player.contribute) {
     $('regionResult').textContent = 'Actualizando el marcador de ' + region + '…'
-    cup.sync({ region, correct, fast, bestRun, id, daily: daily?.day ?? null })
+    cup.sync({ region, correct, fast, bestRun, id, daily: daily?.day ?? null, ...league.fields(region) })
   } else {
     $('regionResult').textContent = shared ? 'Para competir por tu región, activa la participación en tu perfil.'
       : region ? region + ' · Marcador de este dispositivo' : 'Guarda tu provincia en el perfil para participar por tu región.'
   }
   $('summary').textContent = correct === 10 ? '¡Partida perfecta!' : correct >= 6 ? '¡Muy bien!' : '¡Reto completado!'
+  if (finished.kind === 'duel') $('summary').textContent = points === finished.target ? '¡Empate!' : points > finished.target ? '¡Ganaste el duelo!' : '¡Tu pana ganó!'
+  if (finished.kind === 'tri') $('summary').textContent = correct >= 8 ? '¡Crack de la Tri!' : '¡Vamos, Ecuador!'
+  if (finished.kind === 'culture') $('summary').textContent = correct >= 8 ? '¡De ley eres ecuatoriano!' : correct >= 5 ? '¡Estás pilas, ñaño!' : '¡A seguir aprendiendo, pana!'
   $('score').textContent = correct + ' de 10 aciertos' + (region ? ' · ' + region : '')
   $('finalPoints').textContent = number(points) + (practice ? ' pts de práctica' : ' puntos')
   const bonuses = [correct * 100 + ' por aciertos']
@@ -370,7 +427,9 @@ $('next').onclick = () => {
     ' · ' + number(player.points) + ' pts personales'
   const rank = rankFor(level())
   $('resultRank').textContent = (rank !== rankFor(before) ? '¡Nuevo rango! ' : '') + rank.title
-  $('replay').lastChild.textContent = daily ? 'Partida normal' : 'Volver a jugar'
+  $('replay').lastChild.textContent = daily || practice ? 'Partida normal' : 'Volver a jugar'
+  $('replay').onclick = () => start(undefined,null,practice ? '' : finished.kind,finished.provinceIndex)
+  adventure.result(finished,points,practice,stamped)
   $('reviewButton').onclick = () => review(finished.queue,finished.replies)
   shareResult({ correct, points, region, daily, practice })
   show('result')
@@ -396,6 +455,7 @@ async function loadBank() {
     if (!response.ok) throw new Error('No se pudo leer el banco')
     bank = prepareBank(await response.json())
     for (const button of [$('play'), $('daily'), ...$('categories').children]) button.disabled = false
+    adventure.ready(bank)
     if (location.hash === '#reto') {
       $('daily').focus({ preventScroll: true })
       $('daily').scrollIntoView({ block: 'center' })
@@ -407,7 +467,7 @@ async function loadBank() {
 
 $('retry').onclick = loadBank
 $('back').onclick = () => show('home')
-$('play').onclick = $('replay').onclick = () => start()
+$('play').onclick = () => start()
 $('daily').onclick = () => start(undefined, challenge())
 $('scoring').onclick = () => openDialog('info')
 updateProfile()

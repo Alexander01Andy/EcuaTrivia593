@@ -90,8 +90,8 @@ console.log('600 preguntas con 289 ilustraciones y 189 juegos de cuatro opciones
 
 const {rankFor,reaction} = await import('../js/rangos.js')
 for(const [min,max,title] of [
-  [1,5,'Guagua sapo'], [6,10,'Pana pilas'], [11,20,'Ñaño sabiondo'],
-  [21,30,'Chulla avión'], [31,50,'Orgullo nacional'], [51,75,'Maestro tricolor'],
+  [1,5,'Sapo'], [6,10,'Pilas'], [11,20,'Sabiondo'],
+  [21,30,'Avión'], [31,50,'Orgullo nacional'], [51,75,'Maestro tricolor'],
   [76,99,'Leyenda del Ecuador'], [100,125,'Rey del 593 👑']
 ]) {
   for(let i=min;i<=max;i++) assert.equal(rankFor(i).title,title)

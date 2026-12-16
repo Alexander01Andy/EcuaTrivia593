@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112">
+  <defs>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#408dff"/><stop offset=".48" stop-color="#2549cf"/><stop offset="1" stop-color="#19116c"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".2" y2="1">
+      <stop stop-color="#fffeed"/><stop offset=".4" stop-color="#ffe441"/><stop offset="1" stop-color="#ff8119"/>
+    </linearGradient>
+    <path id="star" d="M0 -16 5 -6 16 -4 8 4 10 15 0 10 -10 15 -8 4 -16 -4 -5 -6Z" fill="url(#gold)" stroke="#fff9ac" stroke-width="1.5" stroke-linejoin="round"/>
+    <g id="wing">
+      <path d="M74 43 14 33 39 61 19 67 83 87Z" fill="#d12149" stroke="#0a1148" stroke-linejoin="round" stroke-width="4"/>
+      <path d="M69 48 24 40 44 61 74 71Z" fill="#ffcf19"/>
+      <path d="M39 55 71 63 77 76 43 63Z" fill="#2271ff"/>
+    </g>
+  </defs>
+  <g transform="rotate(-3 180 56)">
+    <use href="#wing"/><use href="#wing" transform="translate(360) scale(-1 1)"/>
+    <path d="M48 22Q180 2 312 22L290 64 310 81 180 105 50 81 70 64Z" fill="url(#blue)" stroke="#0a1148" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M48 20Q180 0 312 20L290 62 310 79 180 103 50 79 70 62Z" fill="url(#blue)" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>
+    <use href="#star" transform="translate(48 67) rotate(-17)"/>
+    <use href="#star" transform="translate(312 67) rotate(17)"/>
+    <use href="#star" transform="translate(27 14) scale(.5)"/>
+    <use href="#star" transform="translate(334 23) scale(.62)"/>
+  </g>
+</svg>

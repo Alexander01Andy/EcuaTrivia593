@@ -1,0 +1,164 @@
+/* Aventuras, ligas y premios */
+#streak { color: #ffdf71; font-weight: 1000; background: #482d68; border: 1px solid #ae629f; border-radius: 30px; padding: 5px 12px }
+#tiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px }
+#tiles button {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 114px; padding: 10px 14px 10px 50%;
+  flex-direction: column; gap: 4px; background: linear-gradient(120deg,#2c3a78,#343271);
+  border: 1px solid #7789da; border-radius: 20px; box-shadow: inset 0 2px #ffffff26,0 5px #090f36,0 7px 12px #080e332e;
+  text-shadow: 0 2px 3px #0f103e; line-height: 1.08; text-wrap: balance
+}
+#tiles button::before,.adArt {
+  background: url(../assets/aventuras.webp) var(--x) var(--y) / 301% 315% no-repeat
+}
+#tiles button::before {
+  content: ""; z-index: -1; position: absolute; inset: 0 47% 0 0;
+  -webkit-mask-image: linear-gradient(90deg,black 75%,transparent);
+  mask-image: linear-gradient(90deg,black 75%,transparent)
+}
+#tiles button:nth-child(n+7)::before,.adArt#leagueArt { background-size: 302% 285% }
+#tiles b { font: 1000 clamp(17px,1.8vw,22px)/1.07 var(--display); letter-spacing: -.025em }
+#tiles small { color: #d3ddff; font-size: 14px; font-weight: 850 }
+#tiles .claim { border-color: #ffe365; box-shadow: 0 4px #983f1a,inset 0 2px #ffffff36 }
+#tiles .claim small { color: #ffe96b }
+#tiles .claim::after {
+  content: ""; position: absolute; top: 7px; left: 7px; width: 10px; height: 10px;
+  background: #ff4065; border: 2px solid white; box-shadow: 0 1px 5px #572259; border-radius: 50%
+}
+.adventure h2 { margin: 0 38px 18px; text-wrap: balance }
+.adventure .gold { font-size: 21px; min-width: min(230px,95%) }
+.adventure .note { margin-block: 12px; line-height: 1.4 }
+.adArt { width: min(100%,290px); aspect-ratio: 1.57; margin: auto auto 15px; border-radius: 20px; box-shadow: 0 3px 8px #08102e55 }
+#chestArt,#leagueArt { width: min(185px,72%) }
+#leagueTabs button { flex: 1 }
+#leaguePeriod,#leagueCode,#stampCount,#streakTitle,#spinResult,#chestResult { color: var(--gold); font-weight: 950 }
+#leagueRows { list-style: none; padding: 0 }
+#leagueRows li { display: flex; justify-content: space-between; gap: 8px; background: #131d49; text-align: left; padding: 11px; margin-bottom: 6px; border-radius: 13px; font-size: 14px }
+#leagueRows b { white-space: nowrap; color: var(--gold) }
+#leagueRows .own { box-shadow: inset 0 0 0 2px #45e8b3 }
+#voiceInfo,#leagueConsent { color: var(--muted); font-size: 14px; cursor: pointer }
+#settings input[type=checkbox] { display: inline-block; vertical-align: middle; width: 20px; height: 20px; margin: 0 6px 0 0; accent-color: var(--gold) }
+#countryField,#editor label { overflow-wrap: anywhere }
+#missions > div {
+  display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 6px 9px;
+  background: #111943; margin: 9px 0; padding: 12px; border-radius: 15px; font-size: 15px; align-items: center
+}
+#missions button { grid-area: 1/2/3/3; background: #ffdf56; color: #392344; font-weight: 1000; min-height: 44px; padding: 0 12px; border-radius: 12px; box-shadow: 0 3px #dd8009 }
+#missions button:disabled { background: #334178; box-shadow: none; color: #c9d6ff; font-size: 14px }
+#missions progress { width: 100%; height: 8px }
+#missionResult { color: #67ffcc; margin-bottom: 12px }
+#duelActions { background: linear-gradient(125deg,#473990,#233376); border: 1px solid #7366c5; padding: 16px; border-radius: 20px; margin: 18px auto }
+#duelActions strong { color: var(--gold); font-size: 21px }
+#duelActions p { font-size: 14px; margin: 4px auto 10px; text-wrap: balance }
+#duelActions a,#copyDuel { color: white; text-decoration: none; border-radius: 12px; padding: 12px; margin: 4px; background: #087354; display: inline-block; font-size: 15px; box-shadow: 0 3px #11193c }
+#copyDuel { background: #4a59ae }
+#map { display: block; width: min(320px,100%); height: auto; margin: auto auto 8px; fill: #7050b6; stroke: #c3c4ff; stroke-width: 1.4; filter: drop-shadow(0 5px 0 #111545) }
+#map rect { fill: #16204e; stroke-dasharray: 4 }
+#map path { cursor: pointer }
+#map .earned { fill: #00c796 }
+#map .destination { fill: var(--gold); stroke: white; stroke-width: 2.2 }
+#landmark { display: flex; align-items: center; gap: 14px; border-radius: 16px; background: #121b44; padding: 8px; text-align: left; margin-bottom: 8px }
+#landmark .picture { width: 30% }
+.wheelFrame { position: relative; width: min(94%,310px); margin: 30px auto 16px; aspect-ratio: 1 }
+#wheel {
+  position: absolute; inset: 0; border-radius: 50%; border: 8px solid #ffdb49;
+  box-shadow: 0 5px 0 #e37b11,0 10px 22px #080e34,inset 0 0 0 4px #fff5,inset 0 0 16px #30176c;
+  background: repeating-conic-gradient(from -22.5deg,#762ecb 0deg 45deg,#007c83 45deg 90deg,#bd205e 90deg 135deg,#295ccf 135deg 180deg)
+}
+#wheel span { position: absolute; inset: 0; padding-top: 9%; font-size: clamp(16px,5vw,21px); font-weight: 1000; text-shadow: 0 2px 3px #10163a }
+.wheelFrame::before,.wheelFrame::after { position: absolute; z-index: 1; background: linear-gradient(#fff8ad,#ffc31f); content: "" }
+.wheelFrame::before { width: 14%; height: 14%; top: -4%; left: 43%; clip-path: polygon(0 0,100% 0,50% 100%) }
+.wheelFrame::after { content: "★"; display: grid; place-items: center; border-radius: 50%; inset: 39%; color: #bc6012; font-size: 32px; box-shadow: 0 3px #cb6205,0 6px 8px #15063c66 }
+@media (max-width:980px) {
+  #tiles { gap: 15px 10px }
+  #tiles button { min-height: 95px; padding-right: 6px }
+  #tiles small { font-size: 12px }
+}
+@media (max-width:760px) {
+  #tiles { gap: 13px 8px }
+  #tiles button { justify-content: end; padding: 0 3px 9px; gap: 4px; border-radius: 15px; min-height: 0; height: clamp(126px,35vw,180px) }
+  #tiles button::before {
+    inset: 0 0 auto; height: 65%;
+    -webkit-mask-image: linear-gradient(black 74%,transparent); mask-image: linear-gradient(black 74%,transparent)
+  }
+  #tiles b { font-size: clamp(14px,4.1vw,20px) }
+  #tiles small { font-size: clamp(11px,3vw,14px); letter-spacing: -.02em }
+  #tiles .claim::after { width: 8px; height: 8px; top: 4px; left: 4px }
+  #duelActions button,#duelActions a { width: 100%; margin-inline: 0 }
+}
+@media (max-width:370px) {
+  #tiles b { font-size: 13.5px }
+  #tiles small { font-size: 10.5px }
+  .adventure h2 { font-size: 23px }
+  #missions > div { font-size: 14px; padding: 9px }
+}
+#landmark.locked { font-size: 14px; color: var(--muted) }
+#landmark.locked .picture { filter: grayscale(1); opacity: .6 }
+#wheel span:nth-child(6) { font-size: clamp(12px,3.8vw,16px); padding-top: 10% }
+#tourDialog { max-height: 95dvh }
+#tourDialog p { margin: 0 auto 8px; font-size: 15px; text-wrap: balance }
+#tourDialog label { margin: 8px auto }
+#tourDialog #map { width: min(100%,36dvh,310px) }
+@media (max-height:740px) {
+  #tourDialog { padding-block: 16px }
+  #tourDialog h2 { margin-bottom: 12px }
+  #tourDialog p { font-size: 14px }
+  #tourDialog #map { width: min(100%,max(160px,calc(92dvh - 350px))) }
+  #tourDialog .gold { margin-top: 2px; min-height: 45px }
+  #tourDialog #landmark { padding: 5px }
+  #tourDialog #landmark .picture { width: 65px }
+  #chestArt { width: 112px }
+}
+
+/* Insignia de acierto. El espacio queda reservado mientras entra el dibujo. */
+#feedback .celebration {
+  display: flex; flex-direction: column; align-items: center; margin: 0 auto 8px;
+  width: min(100%,360px); isolation: isolate; position: relative; pointer-events: none
+}
+.cheerLogo {
+  display: flex; position: relative; flex-direction: column; justify-content: center;
+  align-items: center; width: 100%; aspect-ratio: 360/112; background: url(../assets/duro.svg) center/contain no-repeat;
+  container-type: inline-size; animation: cheerPop .6s cubic-bezier(.22,.7,.25,1) both;
+  filter: drop-shadow(0 3px 1px #0e133b99)
+}
+.cheerLogo span {
+  display: block; font: 1000 clamp(20px,6.6vw,27px)/1 var(--display); font-size: 7.6cqw;
+  -webkit-text-stroke: .27em #101345; paint-order: stroke fill; text-shadow: 0 .11em #101345;
+  letter-spacing: -.035em; color: #fff; transform: rotate(-3deg) skewX(-7deg); white-space: pre; text-transform: uppercase
+}
+.cheerLogo span + span {
+  font-size: clamp(29px,9vw,40px); font-size: 11cqw; color: #ffe039;
+  text-shadow: 0 .055em #f18518,0 .13em #101345; margin-top: -.02em
+}
+.celebration .bonus {
+  border-radius: 20px; background: #103f51; color: #92ffd5; font: 1000 16px/1.2 var(--display);
+  padding: 3px 12px; box-shadow: inset 0 0 0 1.5px #55f8c1,0 3px #101545; margin-top: -6px;
+  position: relative; animation: cheerPop .45s .14s both
+}
+.cheerLogo::after {
+  content: ""; position: absolute; inset: 5% 10%; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(110deg,transparent 35%,#fff9 49%,transparent 62%) 100% 0 / 300% 100% no-repeat;
+  opacity: 0; animation: cheerShine .62s .25s ease-out
+}
+.celebration::before {
+  content: ""; position: absolute; z-index: -1; width: 7px; height: 7px; left: 49%; top: 43%; opacity: 0;
+  box-shadow: -32cqw -8cqw #ffe052,30cqw 10cqw #ff5279,-41cqw 7cqw #40efff,38cqw -9cqw #ffdd36,
+    -21cqw 13cqw #ff5384,17cqw -11cqw #39f8e6,-9cqw -12cqw #ff5279,24cqw 12cqw #ffdb57;
+  animation: confettiPop .8s ease-out
+}
+.celebration { container-type: inline-size }
+@keyframes cheerPop {
+  0% { transform: scale(.35) rotate(-9deg); opacity: 0 }
+  45% { transform: scale(1.055) rotate(2deg); opacity: 1 }
+  70% { transform: scale(.96) rotate(-1deg) }
+  100% { transform: scale(1); opacity: 1 }
+}
+@keyframes cheerShine {
+  0% { background-position: 100% 0; opacity: 0 }
+  35% { opacity: .8 }
+  100% { background-position: 0 0; opacity: 0 }
+}
+@keyframes confettiPop {
+  0% { transform: scale(.6) rotate(-8deg) }
+  35%,65% { opacity: 1 }
+  100% { transform: scale(1.17) rotate(6deg); opacity: 0 }
+}
