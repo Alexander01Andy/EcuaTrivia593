@@ -1,8 +1,8 @@
 export const ranks = [
-  { start: 1, title: 'Guagua sapo' },
-  { start: 6, title: 'Pana pilas' },
-  { start: 11, title: 'Ñaño sabiondo' },
-  { start: 21, title: 'Chulla avión' },
+  { start: 1, title: 'Sapo' },
+  { start: 6, title: 'Pilas' },
+  { start: 11, title: 'Sabiondo' },
+  { start: 21, title: 'Avión' },
   { start: 31, title: 'Orgullo nacional' },
   { start: 51, title: 'Maestro tricolor' },
   { start: 76, title: 'Leyenda del Ecuador' },

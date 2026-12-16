@@ -21,8 +21,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/ecuador.webp" as="image">
-  <link rel="stylesheet" href="css/juego.css?v=8">
-  <script type="module" src="js/juego.js?v=8"></script>
+  <link rel="preload" href="assets/duro.svg" as="image">
+  <link rel="stylesheet" href="css/juego.css?v=9">
+  <link rel="stylesheet" href="css/aventuras.css?v=9">
+  <script type="module" src="js/juego.js?v=9"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -110,6 +112,13 @@
         <div class="stat"><span class="art trophy"></span><span>Mejor marca<b id="best"></b></span></div>
         <div class="stat"><svg><use href="#pad"/></svg><span>Partidas<b id="played"></b></span></div>
       </div>
+      <section id="adventures" aria-labelledby="adTitle">
+        <div class="heading">
+          <h2 id="adTitle"><svg><use href="#star"/></svg>Aventuras</h2>
+          <p id="streak"></p>
+        </div>
+        <div id="tiles"></div>
+      </section>
       <div class="heading">
         <h2><svg><use href="#grid"/></svg>Categorías</h2>
         <p>Elige con cuál empezar</p>
@@ -190,6 +199,7 @@
       <p id="newLevel"></p>
       <p id="resultRank"></p>
       <p class="note" id="regionResult" role="status"></p>
+      <p id="missionResult"></p>
       <button class="chip" id="reviewButton"><svg><use href="#cards"/></svg>Repasar las 10 respuestas</button>
       <button class="gold" id="replay"><svg><use href="#triangle"/></svg>Volver a jugar</button>
       <div class="actions"><button id="share">Compartir</button><button id="back">Ir al inicio</button></div>
@@ -197,10 +207,65 @@
         <a id="facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M14 22v-9h3l.5-3.5H14V7q0-2 2-2h2V2l-3-.2q-5 0-5 5V9.5H7V13h3v9Z"/></svg>Facebook</a>
         <a id="whatsapp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a9 9 0 1 1 4 4l-6 2z"/><path d="M8 8q1 6 7 7M8 8l1 2m4 4 2 1" stroke-width="3"/></svg>WhatsApp</a>
       </div>
+      <div id="duelActions">
+        <strong>Reta a tu pana</strong>
+        <p>Las mismas 10 preguntas y tu puntaje a superar.</p>
+        <a id="invite" target="_blank" rel="noopener noreferrer">Retar por WhatsApp</a>
+        <button id="copyDuel">Copiar enlace del duelo</button>
+      </div>
       <p role="status" id="shared"></p>
     </section>
   </main>
 
+  <dialog class="adventure" id="wheelDialog" aria-labelledby="wheelTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="wheelTitle">Ruleta diaria</h2>
+    <div class="wheelFrame" aria-hidden="true"><div id="wheel"></div></div>
+    <p role="status" id="spinResult"></p>
+    <button class="gold" id="spin">¡Girar gratis!</button>
+    <p class="note">Una vez al día. Vuelve a medianoche de Ecuador continental.</p>
+  </dialog>
+  <dialog class="adventure" id="chests" aria-labelledby="chestsTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="chestsTitle">Misiones de hoy</h2>
+    <div class="adArt" id="chestArt"></div>
+    <h3 id="streakTitle"></h3>
+    <p class="note">El primer cofre da 5 monedas por cada día seguido que juegues, hasta 35. Los otros dos guardan sorpresas.</p>
+    <div id="missions"></div>
+    <p role="status" id="chestResult"></p>
+    <button class="gold close">Volver al inicio</button>
+  </dialog>
+  <dialog class="adventure" id="tourDialog" aria-labelledby="tourTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="tourTitle">Recorre Ecuador</h2>
+    <p>Elige una provincia y consigue al menos 5 aciertos en la partida para ganar su sello.</p>
+    <svg id="map" viewBox="0 0 430 370" aria-hidden="true"><rect x="2" y="3" width="100" height="110" rx="14"/></svg>
+    <strong id="stampCount"></strong>
+    <label>Destino<select id="provinceTrip"></select></label>
+    <div id="landmark"></div>
+    <button class="gold" id="visit">¡Vamos de viaje!</button>
+  </dialog>
+  <dialog class="adventure" id="modeDialog" aria-labelledby="modeTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="modeTitle"></h2>
+    <div id="modeArt" class="adArt"></div>
+    <p id="modeDescription"></p>
+    <button class="gold" id="modePlay"></button>
+  </dialog>
+  <dialog class="adventure" id="leaguesDialog" aria-labelledby="leagueTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="leagueTitle"></h2>
+    <div class="adArt" id="leagueArt"></div>
+    <div class="switch" id="leagueTabs" role="group" aria-label="Periodo">
+      <button data-period-key="week" aria-pressed="true">Semana</button>
+      <button data-period-key="month" aria-pressed="false">Mes</button>
+    </div>
+    <p id="leaguePeriod"></p>
+    <p class="note" role="status" id="leagueState"></p>
+    <ol id="leagueRows"></ol>
+    <p id="leagueCode"></p>
+    <button class="gold" id="joinLeague">Abrir mi perfil</button>
+  </dialog>
   <dialog id="review" aria-labelledby="reviewTitle">
     <button class="round close" aria-label="Cerrar repaso"><svg><use href="#close"/></svg></button>
     <h2 id="reviewTitle">Tu partida</h2>
@@ -216,6 +281,9 @@
       <label>Provincia o residencia<select id="location"></select></label>
       <p class="note" id="regionPreview"></p>
       <label id="participation" hidden><input type="checkbox" id="contribute"> Participar en la Copa Nacional. Se envían mi región, aciertos, rapidez, racha, fecha del reto y un código aleatorio de la partida. Mi alias queda en este dispositivo.</label>
+      <label id="leagueConsent" hidden><input type="checkbox" id="leagues"> Participar también en las ligas. Se envían mi provincia o país y un código de jugador. Las tablas públicas muestran los puntos por equipo y los mejores códigos.</label>
+      <label id="countryField" hidden>País de residencia<select id="country"><option value="">Elige tu país</option></select></label>
+      <label id="voiceInfo" hidden><input type="checkbox" id="voice"> Escuchar las frases con la voz en español disponible en mi dispositivo.</label>
       <fieldset><legend>Elige tu avatar</legend><div id="avatars"></div></fieldset>
       <button class="gold">Guardar perfil</button>
     </form>
@@ -237,7 +305,7 @@
     <p>Añade diez segundos al reloj. Puedes usarlo una vez por partida.</p>
     <h3>2 intentos · 20 monedas</h3>
     <p>Si fallas, elige otra respuesta antes de que se agote el tiempo. El segundo intento conserva tu racha si aciertas y no da bono de rapidez.</p>
-    <p>El gasto se descuenta al tocar el comodín. En las prácticas del reto diario todos son gratis.</p>
+    <p>El gasto se descuenta al tocar el comodín. Los comodines de la ruleta y los cofres se usan primero. En las prácticas y los duelos todos son gratis.</p>
     <button class="gold close">Seguir jugando</button>
   </dialog>
   <dialog id="info" aria-labelledby="infoTitle">
@@ -252,6 +320,8 @@
     <p>El campeonato semanal se decide por puntos y admite empates. Cada lunes a las 00:00 de Ecuador continental empieza otra semana. El histórico se conserva.</p>
     <h3>Reto diario</h3>
     <p>Todos reciben las mismas 10 preguntas. Solo la primera partida terminada del reto por navegador y día da puntos, monedas y XP. Después puedes practicar gratis. Las partidas normales siguen sumando.</p>
+    <h3>Aventuras</h3>
+    <p>Prueba La Tri y el Modo ñaño o completa el mapa. Revisa tus cofres y gira la ruleta cada día. Desde el resultado puedes enviar un duelo a un pana. Las prácticas y los duelos recibidos no dan premios ni suman a las ligas.</p>
     <h3>Experiencia y niveles</h3>
     <p>Cada acierto suma 100 XP y 5 XP por segundo restante, hasta un máximo de 200 XP. Subes un nivel por cada 1000 XP.</p>
     <h3>Monedas y comodines</h3>

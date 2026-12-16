@@ -26,7 +26,7 @@ async function test(browser) {
           body:read(path).replace(/export const endpoint = '[^']*'/, "export const endpoint = '" + endpoint + "'") })
         return route.fulfill({path:resolve(__dirname,'..',path)})
       }
-      if(url!==endpoint || unavailable) return route.abort()
+      if(![endpoint,'https://example.org/ligas'].includes(url) || unavailable) return route.abort()
       if(req.method()==='POST') sent.push(req.postDataJSON())
       const res = await worker.fetch(new Request(url, {
         method:req.method(),headers:req.headers(),body:req.postData() || undefined
@@ -37,11 +37,19 @@ async function test(browser) {
     await page.waitForSelector('#play:enabled')
     return page
   }
-  async function play(page,place,contribute,daily=false) {
+  async function play(page,place,contribute,daily=false,team=null) {
     const sequence=[]
     await page.click('#chooseRegion')
     await page.selectOption('#location',place)
     await page.setChecked('#contribute',contribute)
+    if (team) {
+      await page.check('#leagues')
+      if (place==='Ecuatorianos en el extranjero') {
+        await page.click('#settings .gold')
+        assert.equal(await page.isVisible('#country'),true)
+        await page.selectOption('#country',team)
+      }
+    }
     await page.click('#settings .gold')
     await page.click(daily?'#daily':'#play')
     for(let i=0;i<10;i++){
@@ -114,6 +122,28 @@ async function test(browser) {
   assert.equal(sent.length,3)
   assert.deepEqual(await profile(),before)
   await second.click('#back')
+  const third=await open()
+  for (const [place,team,category,label] of [['Napo','Napo','provincias','Napo'],['Ecuatorianos en el extranjero','ES','migrantes','España']]) {
+    await play(third,place,true,false,team)
+    await third.waitForFunction(()=>document.querySelector('#regionResult').textContent.includes('Sumaste'))
+    const last=sent.at(-1)
+    assert.equal(last.team,team)
+    assert.match(last.pana,/^[a-f0-9]{10}$/)
+    assert.equal('alias' in last,false)
+    await third.click('#back')
+    for (const [kind,member] of [[category,label],['fama',last.pana.toUpperCase()]]) {
+      await third.click('#tile-'+kind)
+      await third.waitForSelector('#leagueRows .own')
+      for (const period of ['week','month']) {
+        await third.click('[data-period-key='+period+']')
+        assert.ok((await third.textContent('#leagueRows .own')).includes(member))
+      }
+      await third.click('#joinLeague')
+      assert.equal(await third.isChecked('#leagues'),true)
+      await third.click('#editor .close')
+    }
+  }
+  assert.equal(sent[3].pana,sent[4].pana)
   unavailable=true
   await second.reload()
   await second.waitForFunction(()=>document.querySelector('#scope').textContent.includes('Sin conexión'))

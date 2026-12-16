@@ -17,10 +17,10 @@ async function test(browser) {
     await node.screenshot({path:process.env.CAPTURES+'/'+file+'.png',scale:'css'})
   }
   await page.waitForSelector('#play:enabled')
-  assert.equal(await text('#rank'),'Guagua sapo')
+  assert.equal(await text('#rank'),'Sapo')
   await page.tap('#ranksButton')
   assert.equal(await page.locator('#rankList li').count(),8)
-  assert.match(await text('#rankProgress'),/Pana pilas/)
+  assert.match(await text('#rankProgress'),/Pilas/)
   await capture('Rangos','#ranksDialog')
   await page.tap('#ranksDialog .gold')
   await page.evaluate(()=>localStorage.setItem('ecua593',JSON.stringify({xp:4999})))
@@ -34,14 +34,15 @@ async function test(browser) {
     await buttons.nth(values.indexOf(correct)).tap()
     if(i===0) {
       assert.match(await text('#feedback b'),/^¡Eres un duro, mi pana! \+\d+ pts$/)
+      assert.equal(await page.locator(".cheerLogo").evaluate(el=>getComputedStyle(el).animationName),"none")
       await page.waitForSelector('#scene .visible')
       await capture('Acierto','#game')
     }
     await page.tap('#next')
   }
-  assert.equal(await text('#resultRank'),'¡Nuevo rango! Pana pilas')
+  assert.equal(await text('#resultRank'),'¡Nuevo rango! Pilas')
   await page.tap('#back')
-  assert.equal(await text('#rank'),'Pana pilas')
+  assert.equal(await text('#rank'),'Pilas')
   await page.evaluate(()=>localStorage.setItem('ecua593',JSON.stringify({xp:75000})))
   await page.setViewportSize({width:320,height:568})
   await page.reload()

@@ -1,3 +1,4 @@
+import { restoreProgress } from './premios.js'
 import { picturesFor } from '../data/ilustraciones.js'
 import { readTotals } from './regiones.js'
 
@@ -30,7 +31,7 @@ export function prepareBank(rows) {
       throw new Error('Pregunta inválida')
     }
     prompts.add(question)
-    pools[id].push({ id, question, correct, answers, detail, pictures: pictures[index] })
+    pools[id].push({ id, question, correct, answers, original:answers, code:index, detail, pictures: pictures[index] })
   }
   if (pools.some(pool => pool.length < 2)) throw new Error('Banco incompleto')
   return pools
@@ -68,6 +69,11 @@ export function readProfile(data) {
     played: count(data?.played),
     sound: data?.sound !== false,
     music: data?.music === true,
+    adventure: restoreProgress(data?.adventure),
+    voice: data?.voice === true,
+    leagues: data?.leagues === true,
+    country: typeof data?.country === 'string' ? data.country : '',
+    pana: /^[a-f0-9]{10}$/.test(data?.pana) ? data.pana : '',
     contribute: data?.contribute === true,
     regionChosen: data?.regionChosen === true && places.includes(data.province),
     points: count(data?.points),
