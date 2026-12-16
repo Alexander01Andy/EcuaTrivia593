@@ -6,9 +6,21 @@ Juego de preguntas sobre Ecuador para [GitHub Pages](https://alexander01andy.git
 
 Pulsa **¡Jugar ahora!** para comenzar al azar o elige la tarjeta de la primera categoría. Cada ronda incluye una pregunta de cada una de las siete categorías y tres adicionales de categorías distintas. Se mezclan las diez preguntas y sus opciones sin repetir enunciados. Si elegiste una categoría, su primera pregunta pasa al inicio.
 
-Cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segundo restante y 5 monedas. Las recompensas se acreditan al terminar la partida y cada 1000 XP se sube un nivel. El saldo inicial es de 50 monedas. El comodín 50/50 cuesta 15 monedas y descarta dos respuestas incorrectas. El gasto se guarda en el momento de usarlo.
+Cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segundo restante y 5 monedas. Las recompensas se acreditan al terminar la partida y cada 1000 XP se sube un nivel. El saldo inicial es de 50 monedas. El máximo es de 200 XP por acierto, incluso con tiempo extra.
 
 Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
+
+## Comodines
+
+Antes de responder, puedes tocar **Comodines** para abrir la ayuda y pausar el reloj. Elige como máximo un comodín por pregunta. El gasto se guarda en el momento de usarlo.
+
+| Comodín | Coste | Efecto |
+| --- | --- | --- |
+| 50/50 | 15 monedas | Descarta dos respuestas incorrectas. |
+| +10 s | Gratis | Añade diez segundos una vez por partida. |
+| 2 intentos | 20 monedas | Si fallas, elige otra respuesta antes de que se agote el tiempo. |
+
+Al acertar en el segundo intento se conserva la racha y se acredita un solo acierto sin bono de rapidez. La práctica del reto diario permite probar las ayudas sin gastar monedas.
 
 ## Preguntas ilustradas
 
@@ -32,7 +44,7 @@ Guarda tu provincia y marca «Participar en la Copa Nacional» en el perfil para
 
 El máximo es de 2350 puntos por partida. Los aciertos del marcador anterior valen 100 puntos cada uno en el histórico. El campeonato semanal se decide por puntos, admite empates y empieza cada lunes a las 00:00 de Ecuador continental (UTC−5). La tabla muestra también a quienes ganaron la semana anterior.
 
-El [reto diario](https://alexander01andy.github.io/EcuaTrivia593/#reto) usa la fecha de Ecuador continental para elegir las mismas diez preguntas y opciones para todos. Solo el primer reto terminado del día por navegador recibe premios y puede sumar al marcador. Las repeticiones son prácticas sin comodín ni recompensas. La clave local `ecua593.reto` conserva la fecha, un identificador aleatorio, el estado del reto y su primera puntuación. Sin almacenamiento, la protección local dura hasta recargar la página.
+El [reto diario](https://alexander01andy.github.io/EcuaTrivia593/#reto) usa la fecha de Ecuador continental para elegir las mismas diez preguntas y opciones para todos. Solo el primer reto terminado del día por navegador recibe premios y puede sumar al marcador. Las repeticiones son prácticas con comodines gratuitos y sin recompensas. La clave local `ecua593.reto` conserva la fecha, un identificador aleatorio, el estado del reto y su primera puntuación. Sin almacenamiento, la protección local dura hasta recargar la página.
 
 Al final de cada partida, WhatsApp prepara el resultado y el enlace. Facebook abre el enlace para compartirlo e intenta copiar la puntuación para que puedas pegarla. La publicación siempre queda en manos del jugador. Los enlaces abren el juego web en GitHub Pages.
 
@@ -46,6 +58,7 @@ Al final de cada partida, WhatsApp prepara el resultado y el enlace. Facebook ab
 - `js/copa.js` define las fechas y los puntos del navegador y del servidor.
 - `js/reto.js` gestiona la participación diaria y `js/compartir.js` crea las invitaciones.
 - `js/regiones.js`, `js/torneo.js` y `js/marcador.js` calculan, muestran y sincronizan la clasificación.
+- `js/comodines.js` gestiona los tres comodines y su disponibilidad.
 - `js/juego.js` gestiona la interfaz, el temporizador, el sonido y el progreso.
 - `data/preguntas.json` conserva las 600 filas de la revisión `307928c`. Cada fila contiene el índice de categoría de 0 a 6, el enunciado, la respuesta correcta, tres distractores y la explicación.
 - `assets/` contiene las ilustraciones y las fuentes con sus licencias OFL. La interfaz usa Nunito.
@@ -67,6 +80,7 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium webkit
 export GAME_URL=http://127.0.0.1:3000/
 node tests/navegador.cjs
+node tests/comodines.cjs
 node tests/ilustraciones.cjs
 node tests/avatares.cjs
 ```

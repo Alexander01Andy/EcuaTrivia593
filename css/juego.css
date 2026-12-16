@@ -316,8 +316,6 @@ progress::-moz-progress-bar { background: var(--fill); border-radius: 15px }
 #answers .discarded { opacity: .31 }
 #feedback { color: #e6ecff; font-weight: 700 }
 #feedback b { color: var(--gold); display: block; font-size: 20px; margin-bottom: 5px }
-#hint { font-size: 16px; min-height: 48px; margin-top: 3px }
-#hint:disabled { opacity: .55 }
 #next { margin-top: 20px; scroll-margin-bottom: 24px }
 #result .trophy { width: 125px; margin: 2px auto 20px; animation: float 2.5s ease-in-out infinite }
 #result h2 { font-size: 38px }
@@ -334,7 +332,7 @@ body:has(dialog[open]) { overflow: hidden }
 .round.close { position: absolute; right: 18px; top: 18px }
 dialog h2 { margin: 0 auto 20px }
 dialog p { color: #e6eaff; margin: 10px auto 16px; font-weight: 700 }
-#info h3 { margin-top: 20px; color: var(--gold) }
+#info h3,#aidInfo h3 { margin-top: 20px; color: var(--gold) }
 #quit { display: flex; margin: 18px auto 0 }
 label,fieldset { display: block; text-align: left; margin: 14px 0; border: 0; padding: 0; min-width: 0 }
 input:not([type=radio]),select {
@@ -738,5 +736,78 @@ input:not([type=radio]),select {
   #answers { gap: 10px; margin: 13px 0 16px }
   #answers button { min-height: 48px; padding-block: 6px }
   #answers .picture { width: 52px }
-  #hint { min-height: 40px }
+}
+
+/* Comodines visibles antes de elegir una respuesta. */
+#lifelines { margin: 12px auto 0 }
+.aidHeader,.aidButtons button,.aidButtons small { display: flex; align-items: center }
+.aidHeader {
+  justify-content: space-between; gap: 5px;
+  color: var(--muted); font-size: 15px; line-height: 1.15; text-align: right;
+}
+#aidHelp { gap: 5px; font-size: 16px; font-weight: 1000; color: white; min-height: 32px }
+#aidHelp svg { width: 17px; height: 17px; padding: 1px; border-radius: 50%; background: #6179cf }
+.aidButtons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 4px 0 }
+.aidButtons button {
+  --top: #9162ff; --base: #6034ca; --rim: #3a178c;
+  gap: 10px; font-size: 18px; font-weight: 1000; letter-spacing: -.025em;
+  border: 1px solid #ffffff47; border-radius: 16px; min-height: 62px; padding: 5px 2px;
+  background: linear-gradient(160deg,var(--top),var(--base) 85%);
+  box-shadow: inset 0 2px #ffffff38,0 4px var(--rim),0 6px #101438;
+  text-shadow: 0 1px 2px #10093366; line-height: 1.1;
+}
+#extraTime { --top: #0c9fe1; --base: #1056b5; --rim: #093b85 }
+#secondTry { --top: #f24480; --base: #b41650; --rim: #751345 }
+.aidButtons button > svg { width: 34px; height: 34px; filter: drop-shadow(0 2px 1px #16104d66) }
+.aidButtons small {
+  justify-content: center; gap: 5px; min-height: 19px; margin-top: 3px;
+  font-size: 14px; letter-spacing: 0;
+}
+.aidButtons small b { font-weight: 900 }
+.aidButtons .coin { font-size: 10px }
+.aidButtons button:disabled { filter: grayscale(.66); opacity: .58 }
+.aidButtons button.selected { opacity: 1; filter: none; border-color: #ffe365; box-shadow: 0 0 0 2px #ffe365,0 5px #181433 }
+#lifelines:has(.selected) #aidStatus { color: #ffe373; font-weight: 1000 }
+#answers .eliminated { background: #ffc9d3; box-shadow: 0 5px #bc3a5b; opacity: .72 }
+#answers .eliminated span { background: #be2445 }
+#lifelines:not([hidden]) + #answers { margin: 20px 0 8px }
+#aidInfo h2 { font-size: clamp(22px,6.4vw,31px); margin-inline: 22px }
+#aidInfo h3 { margin-top: 12px }
+#aidInfo p { margin: 6px 0 12px }
+@media (max-width:760px) {
+  #lifelines { margin-top: 6px }
+  .aidHeader { font-size: 13px }
+  #aidHelp { min-height: 28px; font-size: 14px }
+  .aidButtons { gap: 7px; grid-template-columns: 1fr 1fr 1.22fr; margin-top: 3px }
+  .aidButtons button { font-size: clamp(13px,3.8vw,16px); gap: 4px; min-height: 52px; border-radius: 13px }
+  .aidButtons button > svg { width: clamp(19px,6vw,28px); height: 27px }
+  .aidButtons small { margin-top: 2px; min-height: 16px; font-size: 12px }
+  #lifelines:not([hidden]) + #answers { margin: 16px 0 7px }
+  #game .topic { height: clamp(82px,12svh,117px) }
+}
+@media (max-height:740px) and (max-width:760px) {
+  #game { padding: 11px 13px }
+  #game .topic { height: 76px; margin: 9px 0 }
+  #game .subject { gap: 2px; font-size: 15px }
+  #game .subject .art { width: 38px }
+  #question { font-size: clamp(18px,5vw,21px) }
+  .aidButtons button { min-height: 46px; padding: 3px 1px }
+  #lifelines { margin-top: 3px }
+  #lifelines:not([hidden]) + #answers { margin-top: 13px }
+}
+@media (max-width:355px) {
+  .aidHeader { font-size: 12px }
+  #aidHelp { font-size: 13px }
+  .aidButtons button { gap: 2px }
+  .aidButtons button > svg { width: 18px }
+}
+@media (max-width:760px) and (max-height:640px) {
+  #game .gamebar { font-size: 14px }
+  #game #exit { min-height: 34px; width: 34px }
+  #game .topic { height: 57px; margin: 6px 0 9px }
+  #game .subject { display: flex; padding: 0 3px; justify-content: center; font-size: 13px }
+  #game .subject .art { width: 27px }
+  #game #answers button { min-height: 44px; font-size: 14px; padding: 5px 8px }
+  #game #answers span { height: 26px; min-width: 26px }
+  #game #answers .picture { width: 44px }
 }

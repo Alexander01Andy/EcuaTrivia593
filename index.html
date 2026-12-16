@@ -21,8 +21,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/ecuador.webp" as="image">
-  <link rel="stylesheet" href="css/juego.css?v=6">
-  <script type="module" src="js/juego.js?v=6"></script>
+  <link rel="stylesheet" href="css/juego.css?v=7">
+  <script type="module" src="js/juego.js?v=7"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -152,8 +152,27 @@
         <div class="subject"><span class="art" id="illustration"></span><span id="category"></span></div>
       </div>
       <h2 id="question" tabindex="-1"></h2>
-      <div id="answers"></div>
-      <button class="chip" id="hint">Comodín 50/50 <span class="coin"><svg><use href="#star"/></svg></span>15</button>
+      <section id="lifelines" aria-label="Comodines">
+        <div class="aidHeader">
+          <button id="aidHelp" aria-label="Cómo usar los comodines">Comodines <svg aria-hidden="true"><use href="#help"/></svg></button>
+          <span id="aidStatus" role="status"></span>
+        </div>
+        <div class="aidButtons">
+          <button id="hint">
+            <svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#351691" stroke="white" stroke-width="2.5"/><path d="M16 3a13 13 0 0 0 0 26Z" fill="#ffdf53" stroke="white"/></svg>
+            <span>50/50<small><span class="coin"><svg><use href="#star"/></svg></span><b>15</b></small></span>
+          </button>
+          <button id="extraTime">
+            <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M13 3h6m-3 1v3m8 2 2-2" stroke="#ffe382" stroke-width="4"/><circle cx="16" cy="18" r="11.5" fill="#093d8b" stroke="#ffdf53" stroke-width="3"/><path d="M16 11v7l4 2" stroke="white" stroke-width="3"/></svg>
+            <span>+10 s<small><b>Gratis</b></small></span>
+          </button>
+          <button id="secondTry">
+            <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 28C-10 10 8 -1 16 9 24 -1 42 10 16 28Z" fill="#ff5874" stroke="#fff"/><path d="M7 13q0-4 4-4" stroke="#ffd9cc" stroke-width="3"/></svg>
+            <span>2 intentos<small><span class="coin"><svg><use href="#star"/></svg></span><b>20</b></small></span>
+          </button>
+        </div>
+      </section>
+      <div id="answers" role="group" aria-label="Elige una respuesta"></div>
       <div id="feedback" aria-live="polite"></div>
       <button class="gold" id="next" hidden>Siguiente</button>
     </section>
@@ -197,6 +216,19 @@
       <button class="gold">Guardar perfil</button>
     </form>
   </dialog>
+  <dialog id="aidInfo" aria-labelledby="aidTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="aidTitle">Comodines</h2>
+    <p>Elige uno antes de responder. El reloj está en pausa mientras lees esta ayuda.</p>
+    <h3>50/50 · 15 monedas</h3>
+    <p>Descarta dos opciones incorrectas.</p>
+    <h3>+10 segundos · Gratis</h3>
+    <p>Añade diez segundos al reloj. Puedes usarlo una vez por partida.</p>
+    <h3>2 intentos · 20 monedas</h3>
+    <p>Si fallas, elige otra respuesta antes de que se agote el tiempo. El segundo intento conserva tu racha si aciertas y no da bono de rapidez.</p>
+    <p>El gasto se descuenta al tocar el comodín. En las prácticas del reto diario todos son gratis.</p>
+    <button class="gold close">Seguir jugando</button>
+  </dialog>
   <dialog id="info" aria-labelledby="infoTitle">
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
     <h2 id="infoTitle">Cómo jugar</h2>
@@ -210,9 +242,9 @@
     <h3>Reto diario</h3>
     <p>Todos reciben las mismas 10 preguntas. Solo la primera partida terminada del reto por navegador y día da puntos, monedas y XP. Después puedes practicar gratis. Las partidas normales siguen sumando.</p>
     <h3>Experiencia y niveles</h3>
-    <p>Cada acierto suma 100 XP y 5 XP por segundo restante. Subes un nivel por cada 1000 XP.</p>
-    <h3>Monedas y comodín</h3>
-    <p>Empiezas con 50 monedas. Por 15 monedas, el comodín 50/50 descarta dos respuestas incorrectas. El gasto se aplica al usarlo.</p>
+    <p>Cada acierto suma 100 XP y 5 XP por segundo restante, hasta un máximo de 200 XP. Subes un nivel por cada 1000 XP.</p>
+    <h3>Monedas y comodines</h3>
+    <p>Empiezas con 50 monedas. Antes de responder puedes usar un comodín por pregunta. El 50/50 elimina dos opciones por 15 monedas y los 2 intentos cuestan 20. Una vez por partida puedes añadir 10 segundos gratis. Toca «Comodines» para ver los detalles.</p>
     <p>Termina la partida para recibir tus XP y 5 monedas por acierto. El progreso se guarda en este navegador.</p>
     <button class="gold close">Entendido</button>
   </dialog>
