@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { shuffle, prepareBank, dailyRound, places, readProfile } from '../js/partida.js'
 import { themed, duelHash, parseDuel } from '../js/modalidades.js'
 import { paths } from '../data/mapa.js'
+import { visual } from '../data/visual.js'
 import { football } from '../data/tri.js'
 import { completeGame, spin, today, unlock, missions, restoreProgress } from '../js/premios.js'
 import { calendar } from '../js/copa.js'
@@ -10,6 +11,16 @@ import { calendar } from '../js/copa.js'
 const bank=prepareBank(JSON.parse(readFileSync(new URL('../data/preguntas.json',import.meta.url))))
 assert.deepEqual(Object.keys(paths).sort(),places.slice(0,24).sort())
 assert.equal(football.length,23)
+assert.equal(visual.length,35)
+assert.equal(new Set([...bank.flat(),...football,...visual].map(q=>q.code)).size,658)
+assert.deepEqual(bank.map((_,id)=>visual.filter(q=>q.id===id).length),Array(7).fill(5))
+for (const item of visual) {
+  assert.equal(new Set(item.answers).size,4)
+  assert.ok(item.answers.includes(item.correct))
+  assert.ok(item.clue.length>20 && item.detail.length>20)
+  const {cell,sheet}=item.pictures.prompt
+  assert.ok(cell>=0 && cell<(sheet==='cocina'?40:36))
+}
 for (const item of football) {
   assert.equal(new Set(item.answers).size,4)
   assert.ok(item.answers.includes(item.correct))
@@ -26,7 +37,7 @@ function compare(queue) {
   assert.equal(parseDuel(hash.replace('2350','2400'),bank),null)
 }
 for(let i=0;i<240;i++) {
-  for (const kind of ['tri','culture','tour']) {
+  for (const kind of ['tri','culture','tour','visual','study']) {
     const queue=themed(bank,kind,i%24).map(q=>({...q,original:q.answers,answers:shuffle(q.answers)}))
     if (kind==='tour') assert.ok(queue[0].question.includes(places[i%24]))
     compare(queue)
@@ -61,4 +72,4 @@ assert.equal(recovered.streak,0)
 assert.deepEqual(recovered.stamps,[3])
 assert.equal(recovered.hint,1)
 assert.equal(recovered.secondTry,1)
-console.log('720 partidas especiales, duelos, premios, rachas y 24 provincias correctos.')
+console.log('1200 partidas especiales, duelos, premios, rachas y 24 provincias correctos.')

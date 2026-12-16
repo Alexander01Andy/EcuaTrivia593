@@ -6,9 +6,16 @@ Juego de preguntas sobre Ecuador para [GitHub Pages](https://alexander01andy.git
 
 Pulsa **¡Jugar ahora!** para comenzar al azar o elige la tarjeta de la primera categoría. Cada ronda normal incluye una pregunta de cada una de las siete categorías y tres adicionales de categorías distintas. Se mezclan las diez preguntas y sus opciones sin repetir enunciados. Si elegiste una categoría, su primera pregunta pasa al inicio.
 
-Cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segundo restante y 5 monedas. Las recompensas se acreditan al terminar la partida y cada 1000 XP se sube un nivel. El saldo inicial es de 50 monedas. El máximo es de 200 XP por acierto, incluso con tiempo extra.
+En los modos con reloj cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segundo restante y 5 monedas. Las recompensas se acreditan al terminar la partida y cada 1000 XP se sube un nivel. El saldo inicial es de 50 monedas. El máximo es de 200 XP por acierto, incluso con tiempo extra.
 
 Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
+
+## Dos formas de jugar desde el inicio
+
+- [**Ojo de águila**](https://alexander01andy.github.io/EcuaTrivia593/#visual) añade 35 preguntas ilustradas en `data/visual.js`. Cada ronda elige diez de las siete categorías. La pista escrita se abre sola si la ilustración falla o tarda más de 2,5 segundos en llegar. Las partidas dan premios y permiten retar a un pana con las mismas imágenes y opciones.
+- [**Sin apuro**](https://alexander01andy.github.io/EcuaTrivia593/#study) elige diez preguntas del banco original. Se puede practicar sin reloj, con 50/50 o 2 intentos gratis y repaso final. No concede recompensas, modifica estadísticas ni crea duelos.
+
+El diseño toma como referencia las capturas públicas de [Preguntados](https://apps.apple.com/ec/app/id651510680), [Kahoot!](https://apps.apple.com/ec/app/id1131203560) y [GeoGuessr](https://apps.apple.com/ec/app/id1049876497). Las imágenes de EcuaTrivia proceden del propio juego.
 
 ## Aventuras
 
@@ -50,7 +57,7 @@ Al acertar en el segundo intento se conserva la racha y se acredita un solo acie
 
 ## Preguntas ilustradas
 
-Cada una de las 600 preguntas tiene una escena de contexto. Si la imagen específica pudiera revelar la solución, el juego la reserva para después de responder. En 189 preguntas, las cuatro opciones tienen miniaturas que se barajan junto con el texto. Toca **Repasar las 10 respuestas** al terminar para revisar aciertos, errores y explicaciones con imágenes.
+Cada una de las 600 preguntas tiene una escena de contexto. Si la imagen específica pudiera revelar la solución, el juego la reserva para después de responder. En 189 preguntas, las cuatro opciones se muestran como tarjetas en una cuadrícula de dos columnas. Toca la lupa para ampliar las ilustraciones. El tiempo sigue corriendo y al agotarse se cierra la ampliación. Toca **Repasar las 10 respuestas** al terminar para revisar aciertos, errores y explicaciones con imágenes.
 
 Se usan 289 ilustraciones temáticas entre las distintas preguntas. Son interpretaciones artísticas generadas para el juego y pueden compartir motivos. El texto y la explicación del banco original siguen siendo la referencia. Las ocho láminas WebP se cargan según se necesitan y se reutilizan. Si alguna no carga, las opciones siguen disponibles como texto.
 
@@ -103,7 +110,7 @@ Con Python 3, sirve el directorio desde la raíz del repositorio. Usa HTTP para 
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Abre [el juego local](http://127.0.0.1:3000/). En otra terminal, con Node.js 22.13 o posterior, ejecuta las comprobaciones. Playwright y Chromium se usan solo en las pruebas.
+Abre [el juego local](http://127.0.0.1:3000/). En otra terminal, con Node.js 22.13 o posterior, ejecuta las comprobaciones. Playwright, Chromium y WebKit se usan solo en las pruebas.
 
 ```sh
 node tests/partida.mjs
@@ -115,13 +122,14 @@ node tests/navegador.cjs
 node tests/comodines.cjs
 node tests/rangos.cjs
 node tests/ilustraciones.cjs
+node tests/visuales.cjs
 node tests/avatares.cjs
 node tests/aventuras.cjs
 node tests/interacciones.cjs
 node tests/insignia.cjs
 ```
 
-La primera prueba compara la huella SHA-256 de los datos con el banco original y simula 10 000 partidas. La prueba de aventuras comprueba 720 rondas temáticas, las invitaciones, las rachas y los premios. La prueba de navegador usa Chromium y comprueba los controles, el perfil, las recompensas, el temporizador, la recuperación de errores y los tamaños de pantalla. Las pruebas de ilustraciones recorren las preguntas y soluciones en cuatro anchos, además de simular un fallo de carga de los dibujos. Las pruebas de avatares usan los perfiles móviles de Playwright en WebKit y Chromium para comprobar la forma circular del selector, la interacción táctil y la persistencia. Se puede indicar un ejecutable con `CHROMIUM` o `WEBKIT` y un directorio existente para las capturas con `CAPTURES`.
+La primera prueba compara la huella SHA-256 de los datos con el banco original y simula 10 000 partidas. La prueba de aventuras comprueba 1200 rondas temáticas, las invitaciones, las rachas y los premios. La prueba de navegador usa Chromium y comprueba los controles, el perfil, las recompensas, el temporizador, la recuperación de errores y los tamaños de pantalla. Las pruebas de ilustraciones recorren las preguntas y soluciones en cuatro anchos, además de simular un fallo de carga de los dibujos. Las pruebas de avatares usan los perfiles móviles de Playwright en WebKit y Chromium para comprobar la forma circular del selector, la interacción táctil y la persistencia. Se puede indicar un ejecutable con `CHROMIUM` o `WEBKIT` y un directorio existente para las capturas con `CAPTURES`.
 
 ## Publicación
 

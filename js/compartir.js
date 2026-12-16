@@ -1,9 +1,11 @@
 const $ = id => document.getElementById(id)
 
-export function shareResult({ correct, points, region, daily, practice }) {
+export function shareResult({ correct, points, region, daily, practice, kind }) {
   const link = new URL(location.pathname, location.origin)
   if (daily) link.hash = 'reto'
-  const mode = practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional'
+  if (kind === 'visual' || kind === 'study') link.hash = kind
+  const mode = kind === 'visual' ? 'Ojo de águila' : kind === 'study' ? 'Sin apuro · práctica' :
+    practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional'
   const text = 'EcuaTrivia 593 🇪🇨 · ' + mode + ' · ' + correct + '/10 aciertos · ' + points +
     ' puntos' + (region ? ' · ' + region : '') + '. ¿Puedes superarme? ' + link.href
 
