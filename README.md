@@ -10,6 +10,21 @@ Cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segund
 
 Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
 
+## Rangos del jugador
+
+Toca el nombre de tu rango en el inicio para ver los ocho títulos y los XP que te faltan para el siguiente. El juego calcula el rango con tu experiencia guardada. Si alcanzas un rango nuevo, lo verás en los resultados. El nivel sigue aumentando después del 100.
+
+| Nivel | Rango |
+| --- | --- |
+| 1–5 | Guagua sapo |
+| 6–10 | Pana pilas |
+| 11–20 | Ñaño sabiondo |
+| 21–30 | Chulla avión |
+| 31–50 | Orgullo nacional |
+| 51–75 | Maestro tricolor |
+| 76–99 | Leyenda del Ecuador |
+| 100 en adelante | Rey del 593 👑 |
+
 ## Comodines
 
 Antes de responder, puedes tocar **Comodines** para abrir la ayuda y pausar el reloj. Elige como máximo un comodín por pregunta. El gasto se guarda en el momento de usarlo.
@@ -58,6 +73,7 @@ Al final de cada partida, WhatsApp prepara el resultado y el enlace. Facebook ab
 - `js/copa.js` define las fechas y los puntos del navegador y del servidor.
 - `js/reto.js` gestiona la participación diaria y `js/compartir.js` crea las invitaciones.
 - `js/regiones.js`, `js/torneo.js` y `js/marcador.js` calculan, muestran y sincronizan la clasificación.
+- `js/rangos.js` contiene los títulos de nivel y las frases de acierto y ánimo.
 - `js/comodines.js` gestiona los tres comodines y su disponibilidad.
 - `js/juego.js` gestiona la interfaz, el temporizador, el sonido y el progreso.
 - `data/preguntas.json` conserva las 600 filas de la revisión `307928c`. Cada fila contiene el índice de categoría de 0 a 6, el enunciado, la respuesta correcta, tres distractores y la explicación.
@@ -81,6 +97,7 @@ npx playwright install chromium webkit
 export GAME_URL=http://127.0.0.1:3000/
 node tests/navegador.cjs
 node tests/comodines.cjs
+node tests/rangos.cjs
 node tests/ilustraciones.cjs
 node tests/avatares.cjs
 ```

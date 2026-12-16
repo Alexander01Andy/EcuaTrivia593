@@ -811,3 +811,25 @@ input:not([type=radio]),select {
   #game #answers span { height: 26px; min-width: 26px }
   #game #answers .picture { width: 44px }
 }
+
+/* Rango del jugador */
+#ranksButton {
+  max-width: 100%; margin-bottom: 5px; gap: 5px; min-height: 30px;
+  padding: 4px 10px; text-align: left; font-weight: 1000; line-height: 1.15;
+  color: #ffe978; border-radius: 12px; background: #101943; border: 1px solid #ffdc4744;
+}
+#ranksButton svg { width: 15px; height: 15px; transform: rotate(-90deg); filter: none }
+#ranksTitle { margin: 0 32px 12px }
+#rankList { padding: 0; list-style: none; text-align: left; margin: 14px 0 20px }
+#rankList li {
+  display: grid; align-items: center; grid-template-columns: 35% 1fr; gap: 5px;
+  padding: 10px 12px; background: #101940; margin: 5px 0; border-radius: 12px; font-weight: 950;
+}
+#rankList span { font-size: .86em; color: var(--muted) }
+#rankList [aria-current] { color: #ffe978; background: #384292; box-shadow: inset 0 0 0 2px var(--gold) }
+#rankList [aria-current] span { color: white }
+#resultRank { color: var(--gold); margin: 0 0 10px; font-size: 19px; font-weight: 1000 }
+@media (max-width:760px) {
+  #ranksButton { font-size: 13px; padding: 5px 7px; gap: 2px }
+  #rankList li { font-size: 15px; padding: 9px }
+}
