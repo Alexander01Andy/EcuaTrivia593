@@ -1,5 +1,7 @@
 import { ranks, rankFor, reaction } from './rangos.js?v=9'
 import { lifelines } from './comodines.js?v=9'
+import { facebookProfile } from './facebook.js'
+import { alertsFor } from './avisos.js'
 import { adventures } from './aventuras.js'
 import { modeNames, themed } from './modalidades.js'
 import { completeGame } from './premios.js'
@@ -110,7 +112,10 @@ function artPosition(element, index) {
 
 const cup = tournament(player)
 const league = leagueProfile(player)
+facebookProfile()
+const notices = alertsFor(player)
 const adventure = adventures({player,updateProfile,start,playSound})
+for (const name of ['wheelDialog','chests']) $(name).addEventListener('close',notices.render)
 const speech = window.speechSynthesis
 $('voiceInfo').hidden = !(speech && window.SpeechSynthesisUtterance)
 function say(phrase) {
@@ -130,6 +135,7 @@ $('aidHelp').onclick = () => openDialog('aidInfo')
 
 function refreshHome() {
   adventure.render()
+  notices.render()
   const today = challenge()
   const minutes = Math.ceil((Date.parse(today.day + 'T00:00:00-05:00') + 86400000 - Date.now()) / 60000)
   $('untilReset').textContent = 'Se renueva en ' + Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min'
@@ -456,6 +462,8 @@ async function loadBank() {
     bank = prepareBank(await response.json())
     for (const button of [$('play'), $('daily'), ...$('categories').children]) button.disabled = false
     adventure.ready(bank)
+    $('bell').disabled = false
+    if (location.hash === '#avisos') $('bell').click()
     if (location.hash === '#reto') {
       $('daily').focus({ preventScroll: true })
       $('daily').scrollIntoView({ block: 'center' })

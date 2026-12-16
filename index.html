@@ -24,7 +24,8 @@
   <link rel="preload" href="assets/duro.svg" as="image">
   <link rel="stylesheet" href="css/juego.css?v=9">
   <link rel="stylesheet" href="css/aventuras.css?v=9">
-  <script type="module" src="js/juego.js?v=9"></script>
+  <link rel="stylesheet" href="css/avisos.css?v=10">
+  <script type="module" src="js/juego.js?v=10"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -73,6 +74,15 @@
     <p id="warning" role="status" hidden></p>
     <section id="home">
       <div class="hero">
+        <button id="bell" aria-label="Avisos" aria-haspopup="dialog" aria-controls="notifications" disabled>
+          <svg aria-hidden="true" viewBox="0 0 40 40">
+            <defs><linearGradient id="bellGold" x2="0" y2="1"><stop stop-color="#fff69c"/><stop offset=".52" stop-color="#ffda38"/><stop offset="1" stop-color="#ff9e1c"/></linearGradient></defs>
+            <g fill="url(#bellGold)" stroke="#ae4c10" stroke-width="1.25"><circle cx="20" cy="8" r="4"/><circle cx="20" cy="31" r="5"/>
+              <path d="M5 29C4 26 9 25 9 18C9 2 31 2 31 18C31 25 36 26 35 29Q20 33 5 29Z"/></g>
+            <path d="M13 18Q13 13 17 12" stroke="white" stroke-width="3"/>
+          </svg>
+          <span id="noticeCount" hidden></span>
+        </button>
         <div class="tag"><svg><use href="#bolt"/></svg>Batalla de regiones</div>
         <h2>¿Cuánto sabes<br>de <strong>Ecuador?</strong></h2>
         <div class="facts"><svg><use href="#cards"/></svg>10 preguntas <i></i><svg><use href="#grid"/></svg>7 categorías</div>
@@ -217,6 +227,21 @@
     </section>
   </main>
 
+  <dialog class="adventure" id="notifications" aria-labelledby="noticeTitle">
+    <button class="round close" aria-label="Cerrar avisos"><svg><use href="#close"/></svg></button>
+    <h2 id="noticeTitle">Mis avisos</h2>
+    <p id="noticeEmpty" hidden>¡Estás al día, mi pana! Mañana habrá otro reto.</p>
+    <div id="noticeList"></div>
+    <div id="reminder">
+      <label for="noticeTime">Recordatorio diario <small>Hora de tu dispositivo</small></label>
+      <input type="time" id="noticeTime" value="19:00" required>
+    </div>
+    <p class="note">Para recibir un aviso con el juego cerrado, importa el evento diario en tu calendario y activa su alerta.</p>
+    <button id="addCalendar" class="gold">Añadir al calendario</button>
+    <p id="browserHelp" class="note"></p>
+    <button id="notifyToggle" class="chip" hidden aria-pressed="false">Activar avisos del navegador</button>
+    <p role="status" id="noticeState"></p>
+  </dialog>
   <dialog class="adventure" id="wheelDialog" aria-labelledby="wheelTitle">
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
     <h2 id="wheelTitle">Ruleta diaria</h2>
@@ -277,6 +302,12 @@
     <form id="settings">
       <button type="button" class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
       <h2 id="editorTitle">Mi perfil</h2>
+      <div id="facebookProfile" hidden>
+        <p>Vincula tu perfil local con tu cuenta. Facebook recibirá la conexión al cargar su servicio. El progreso se guarda solo en este navegador.</p>
+        <button type="button" id="fbConnect">Cargar Facebook</button>
+        <p role="status" id="fbState"></p>
+        <button type="button" id="fbForget" hidden>Desvincular de este navegador</button>
+      </div>
       <label>Alias<input id="nickname" autocomplete="nickname" maxlength="24" placeholder="Explorador593"></label>
       <label>Provincia o residencia<select id="location"></select></label>
       <p class="note" id="regionPreview"></p>
@@ -286,6 +317,7 @@
       <label id="voiceInfo" hidden><input type="checkbox" id="voice"> Escuchar las frases con la voz en español disponible en mi dispositivo.</label>
       <fieldset><legend>Elige tu avatar</legend><div id="avatars"></div></fieldset>
       <button class="gold">Guardar perfil</button>
+      <a class="privacyLink" href="privacidad.html" target="_blank" rel="noopener noreferrer">Privacidad y eliminación de datos</a>
     </form>
   </dialog>
   <dialog id="ranksDialog" aria-labelledby="ranksTitle">
@@ -320,6 +352,8 @@
     <p>El campeonato semanal se decide por puntos y admite empates. Cada lunes a las 00:00 de Ecuador continental empieza otra semana. El histórico se conserva.</p>
     <h3>Reto diario</h3>
     <p>Todos reciben las mismas 10 preguntas. Solo la primera partida terminada del reto por navegador y día da puntos, monedas y XP. Después puedes practicar gratis. Las partidas normales siguen sumando.</p>
+    <h3>Mis avisos</h3>
+    <p>La campana muestra el reto diario, los premios pendientes y las rachas en riesgo. Abre la campana para elegir un recordatorio. Puedes eliminar la serie de eventos desde tu calendario.</p>
     <h3>Aventuras</h3>
     <p>Prueba La Tri y el Modo ñaño o completa el mapa. Revisa tus cofres y gira la ruleta cada día. Desde el resultado puedes enviar un duelo a un pana. Las prácticas y los duelos recibidos no dan premios ni suman a las ligas.</p>
     <h3>Experiencia y niveles</h3>

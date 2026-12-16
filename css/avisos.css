@@ -1,0 +1,57 @@
+#bell {
+  position: absolute; top: 18px; right: 20px; width: 52px; height: 52px;
+  border-radius: 50%; border: 2px solid #a6c4ff; background: linear-gradient(#4858be,#1e276e);
+  box-shadow: inset 0 2px 3px #ffffff57,0 4px #0f174b,0 6px 12px #020d3580
+}
+#bell svg { width: 74%; height: auto; transform: rotate(12deg); filter: drop-shadow(0 2px 1px #23072c88) }
+#noticeCount {
+  position: absolute; top: -6px; right: -6px; min-width: 22px; min-height: 22px;
+  padding: 1px 5px; background: #e8204b; border: 2px solid white; border-radius: 20px;
+  box-shadow: 0 2px 4px #270849aa; font-size: 13px; font-weight: 1000; line-height: 1.25
+}
+#bell:has(#noticeCount:not([hidden])) svg { animation: ring .85s .45s ease-in-out; transform-origin: 50% 20% }
+@keyframes ring { 20%,60% { transform: rotate(-18deg) } 40%,80% { transform: rotate(23deg) } }
+#notifications { width: min(94%,440px) }
+#noticeList { display: grid; gap: 10px }
+#noticeList button {
+  text-align: left; width: 100%; padding: 8px; border-radius: 16px; background: #151f50;
+  gap: 12px; box-shadow: 0 3px #0e1437,inset 0 0 0 1px #859bef50; justify-content: flex-start
+}
+#noticeList button::after { content: '›'; font: 900 26px/1 var(--display); padding-right: 5px; color: var(--gold); margin-left: auto }
+#noticeList span { font-size: 13px; line-height: 1.3; color: var(--muted) }
+#noticeList strong { display: block; font-size: 16px; letter-spacing: -.025em; color: white; margin-bottom: 3px }
+.noticeArt { flex: 0 0 24%; aspect-ratio: 1.2; border-radius: 11px; background: url(../assets/aventuras.webp) 0 0 / 302% 316% }
+.noticeArt.chests { background-position: 50% 0 }
+.noticeArt.daily { background-position: 100% 0 }
+.noticeArt.streak { background-size: 302% 285%; background-position: 100% 100% }
+#reminder { margin-top: 21px; padding-top: 18px; border-top: 1px solid #8da3e14d; display: flex; align-items: center; gap: 8px; justify-content: space-between }
+#reminder label { margin: 0; font-weight: 1000; font-size: 17px }
+#reminder small { display: block; margin-top: 3px; font-weight: 700; font-size: 13px; color: var(--muted) }
+#reminder input { width: auto; min-width: 0; margin: 0; padding: 9px; font-size: 16px }
+#notifications .note { font-size: 14px; text-wrap: pretty; text-align: left }
+#notifications button.gold { width: 100%; margin-top: 0; font-size: 20px; min-height: 49px; padding: 8px }
+#notifyToggle { width: 100%; font-size: 15px; padding: 9px 5px; white-space: normal }
+#noticeState { color: #ffe66d; font-size: 14px; margin-bottom: 0 }
+#noticeState:empty { display: none }
+@media (max-width:760px) {
+  #bell { top: 12px; right: 14px; width: 44px; height: 44px }
+  #noticeCount { font-size: 12px; min-width: 20px; min-height: 20px }
+}
+@media (max-width:370px) {
+  #noticeList strong,#reminder label { font-size: 15px }
+  #noticeList button { gap: 7px }
+  #notifications h2 { font-size: 24px }
+}
+.privacyLink,#fbForget { color: #c6d9ff; display: block; font-size: 14px; text-decoration: underline; margin: 15px auto 0; padding: 6px }
+#facebookProfile { padding: 14px; background: #101943; border-radius: 17px; font-size: 14px }
+#facebookProfile p { margin: 0 0 12px }
+#facebookProfile #fbState:not(:empty) { margin: 12px 0 0; color: var(--gold) }
+#facebookProfile #fbState:empty { display: none }
+#fbConnect { background: #155ccd; font: 900 16px/1.1 var(--display); padding: 14px; border-radius: 14px; width: 100%; box-shadow: 0 4px #0e3385 }
+#fbConnect:disabled { opacity: .7 }
+.privacy { max-width: 720px; margin: auto; padding: 28px 20px; font-weight: 650; line-height: 1.55 }
+.privacy h1 { width: auto; font-size: 32px; white-space: normal; margin: 25px 0 15px }
+.privacy h2 { color: var(--gold); margin-top: 25px; font-size: 22px }
+.privacy p,.privacy li { margin: 12px 0 }
+.privacy a { color: #9ee4ff }
+.privacy ol { padding-left: 20px }
