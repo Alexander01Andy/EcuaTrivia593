@@ -1,3 +1,4 @@
+import { duelInbox } from './duelos.js'
 import { pendientes, reminderFile, localDay, validTime, due } from './recordatorio.js'
 import { challenge } from './reto.js'
 import { today } from './premios.js'
@@ -13,7 +14,7 @@ export function alertsFor(player) {
   function load() {
     try {
       const saved=JSON.parse(localStorage.getItem(key))
-      if (saved && validTime(saved.time)) prefs={time:saved.time,active:saved.active===true,last:saved.last}
+      if (saved && validTime(saved.time)) prefs={time:saved.time,active:saved.active===true,instant:saved.instant===true,last:saved.last}
     } catch { /* En modo privado se usa la sesión actual. */ }
   }
   load()
@@ -21,10 +22,21 @@ export function alertsFor(player) {
     try { localStorage.setItem(key,JSON.stringify(prefs)) }
     catch { message('Los cambios solo se conservarán durante esta sesión.') }
   }
+  const duelBox=duelInbox(render,count=>{
+    if (prefs.active && prefs.instant && supported && Notification.permission==='granted') {
+      notify(count===1?'¡Tu pana terminó el reto! Abre la campana para ver el resultado.':'¡Tienes '+count+' nuevos resultados de duelos!', 'ecua593-duelos').catch(()=>{})
+    }
+  })
+  $('instantDuel').onchange=()=>{
+    prefs.instant=$('instantDuel').checked
+    save()
+  }
   function status() {
+    $('duelSetting').hidden=!(supported && prefs.active && Notification.permission==='granted')
+    $('instantDuel').checked=!!prefs.instant
     $('notifyToggle').hidden=!supported
     $('browserHelp').textContent=supported
-      ? 'El navegador puede avisarte a esa hora si el inicio sigue abierto y hay algo pendiente. Como máximo una vez al día.'
+      ? 'El navegador puede avisarte a esa hora si el inicio sigue abierto y hay algo pendiente. Un recordatorio diario como máximo.'
       : 'Para recibir avisos en este dispositivo, usa el calendario.'
     if (supported) {
       if (Notification.permission!=='granted') prefs.active=false
@@ -35,12 +47,12 @@ export function alertsFor(player) {
   function render() {
     const daily=challenge()
     const items=pendientes(today(player.adventure,daily.day),daily)
-    const count=items.length
+    const count=items.length+duelBox.count()
     $('noticeCount').hidden=!count
     $('noticeCount').textContent=count
     $('bell').setAttribute('aria-label','Avisos · '+count+' pendientes')
     if ($('notifications').open) {
-      $('noticeEmpty').hidden=!!count
+      $('noticeEmpty').hidden=!!count || duelBox.hasResults()
       const box=$('noticeList')
       const signature=JSON.stringify(items)
       if (box.dataset.state!==signature) {
@@ -70,6 +82,7 @@ export function alertsFor(player) {
     message('')
     status()
     $('notifications').showModal()
+    duelBox.check()
     render()
   }
   $('noticeTime').onchange=()=>{
@@ -89,11 +102,11 @@ export function alertsFor(player) {
     setTimeout(()=>URL.revokeObjectURL(link.href),60000)
     message('Abre el archivo en Calendario, guarda el evento diario y verifica su alerta. Para dejar de recibirla, elimina la serie en Calendario.')
   }
-  async function notify(body) {
+  async function notify(body,tag='ecua593-pendientes') {
     await navigator.serviceWorker.register('./avisos-sw.js',{scope:'./'})
     const registration=await navigator.serviceWorker.ready
     await registration.showNotification('EcuaTrivia 593',{
-      body,icon:new URL('./assets/condor-180.png',document.baseURI).href,tag:'ecua593-pendientes'
+      body,icon:new URL('./assets/condor-180.png',document.baseURI).href,tag
     })
   }
   $('notifyToggle').onclick=async()=>{
@@ -142,7 +155,8 @@ export function alertsFor(player) {
   setInterval(check,20000)
   document.addEventListener('visibilitychange',check)
   if (supported) navigator.serviceWorker.addEventListener('message',e=>{
-    if (e.data==='ecua593-avisos' && !$('home').hidden && !document.querySelector('dialog[open]')) $('bell').click()
+    if (e.data==='ecua593-avisos' && $('game').hidden && !document.querySelector('dialog[open]')) $('bell').click()
   })
-  return {render}
+  duelBox.check()
+  return {render,checkDuels:duelBox.check}
 }

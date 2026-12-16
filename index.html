@@ -24,8 +24,8 @@
   <link rel="preload" href="assets/duro.svg" as="image">
   <link rel="stylesheet" href="css/juego.css?v=9">
   <link rel="stylesheet" href="css/aventuras.css?v=9">
-  <link rel="stylesheet" href="css/avisos.css?v=10">
-  <script type="module" src="js/juego.js?v=10"></script>
+  <link rel="stylesheet" href="css/avisos.css?v=11">
+  <script type="module" src="js/juego.js?v=11"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -73,6 +73,7 @@
     <noscript>Activa JavaScript para jugar a EcuaTrivia 593.</noscript>
     <p id="warning" role="status" hidden></p>
     <section id="home">
+      <button id="duelToast" hidden aria-haspopup="dialog"></button>
       <div class="hero">
         <button id="bell" aria-label="Avisos" aria-haspopup="dialog" aria-controls="notifications" disabled>
           <svg aria-hidden="true" viewBox="0 0 40 40">
@@ -209,7 +210,10 @@
       <p id="newLevel"></p>
       <p id="resultRank"></p>
       <p class="note" id="regionResult" role="status"></p>
+      <p role="status" id="duelDelivery" hidden></p>
+      <button class="chip" id="retryDuel" hidden>Reintentar aviso</button>
       <p id="missionResult"></p>
+      <button class="chip" id="duelNews" aria-haspopup="dialog" hidden>Ver resultados de tus duelos</button>
       <button class="chip" id="reviewButton"><svg><use href="#cards"/></svg>Repasar las 10 respuestas</button>
       <button class="gold" id="replay"><svg><use href="#triangle"/></svg>Volver a jugar</button>
       <div class="actions"><button id="share">Compartir</button><button id="back">Ir al inicio</button></div>
@@ -220,6 +224,11 @@
       <div id="duelActions">
         <strong>Reta a tu pana</strong>
         <p>Las mismas 10 preguntas y tu puntaje a superar.</p>
+        <div id="watchOptions" hidden>
+          <label><input id="watchDuel" type="checkbox" checked> Avísame cuando termine mi pana</label>
+          <input id="duelLabel" type="text" aria-label="Nombre del reto en este dispositivo" maxlength="24" placeholder="Nombre del reto (opcional)" autocomplete="off">
+          <p>Si tu pana acepta, recibirás su resultado en la campana de este navegador. Disponible 7 días. Solo tú ves el nombre que le pongas a este enlace.</p>
+        </div>
         <a id="invite" target="_blank" rel="noopener noreferrer">Retar por WhatsApp</a>
         <button id="copyDuel">Copiar enlace del duelo</button>
       </div>
@@ -230,6 +239,12 @@
   <dialog class="adventure" id="notifications" aria-labelledby="noticeTitle">
     <button class="round close" aria-label="Cerrar avisos"><svg><use href="#close"/></svg></button>
     <h2 id="noticeTitle">Mis avisos</h2>
+    <section id="duelSection" hidden>
+      <h3>Retos entre panas</h3>
+      <ol id="duelInbox"></ol>
+      <button id="readDuels" class="chip">Marcar como leídos</button>
+    </section>
+    <p id="duelSync" role="status"></p>
     <p id="noticeEmpty" hidden>¡Estás al día, mi pana! Mañana habrá otro reto.</p>
     <div id="noticeList"></div>
     <div id="reminder">
@@ -240,6 +255,7 @@
     <button id="addCalendar" class="gold">Añadir al calendario</button>
     <p id="browserHelp" class="note"></p>
     <button id="notifyToggle" class="chip" hidden aria-pressed="false">Activar avisos del navegador</button>
+    <label id="duelSetting" hidden><input type="checkbox" id="instantDuel"> Avisarme también al terminar un duelo con el juego abierto</label>
     <p role="status" id="noticeState"></p>
   </dialog>
   <dialog class="adventure" id="wheelDialog" aria-labelledby="wheelTitle">
@@ -275,7 +291,9 @@
     <h2 id="modeTitle"></h2>
     <div id="modeArt" class="adArt"></div>
     <p id="modeDescription"></p>
+    <p id="duelConsent" class="note" hidden></p>
     <button class="gold" id="modePlay"></button>
+    <button class="chip" id="playPrivately" hidden>Jugar sin avisar</button>
   </dialog>
   <dialog class="adventure" id="leaguesDialog" aria-labelledby="leagueTitle">
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
@@ -353,7 +371,7 @@
     <h3>Reto diario</h3>
     <p>Todos reciben las mismas 10 preguntas. Solo la primera partida terminada del reto por navegador y día da puntos, monedas y XP. Después puedes practicar gratis. Las partidas normales siguen sumando.</p>
     <h3>Mis avisos</h3>
-    <p>La campana muestra el reto diario, los premios pendientes y las rachas en riesgo. Abre la campana para elegir un recordatorio. Puedes eliminar la serie de eventos desde tu calendario.</p>
+    <p>La campana muestra los resultados de duelos, el reto diario, los premios pendientes y las rachas en riesgo. Abre la campana para elegir un recordatorio. Puedes eliminar la serie de eventos desde tu calendario.</p>
     <h3>Aventuras</h3>
     <p>Prueba La Tri y el Modo ñaño o completa el mapa. Revisa tus cofres y gira la ruleta cada día. Desde el resultado puedes enviar un duelo a un pana. Las prácticas y los duelos recibidos no dan premios ni suman a las ligas.</p>
     <h3>Experiencia y niveles</h3>

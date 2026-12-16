@@ -1,3 +1,4 @@
+import { prepareInvitation, inviteDetails, deliverResult } from './duelos.js'
 import { paths } from '../data/mapa.js'
 import { places } from './partida.js?v=9'
 import { illustration } from './galeria.js'
@@ -153,7 +154,14 @@ export function adventures({player,updateProfile,start,playSound}) {
     art($('modeArt'),duel?2:cards.findIndex(([id])=>id===kind))
     $('modeTitle').textContent=title
     $('modeDescription').textContent=description
-    $('modePlay').textContent=cta
+    $('modePlay').textContent=duel?.ticket?'Jugar y avisar':cta
+    $('duelConsent').hidden=!(duel?.ticket || duel?.note)
+    $('duelConsent').textContent=duel?.note || 'Si eliges avisar, al terminar se enviarán tus puntos y aciertos con códigos del duelo. Tu alias queda en este dispositivo.'
+    $('playPrivately').hidden=!duel?.ticket
+    $('playPrivately').onclick=()=>{
+      $('modeDialog').close()
+      start(undefined,null,kind,null,{...duel,ticket:null})
+    }
     $('modePlay').onclick=()=>{
       $('modeDialog').close()
       start(undefined,null,kind==='invite'?'':kind,null,duel)
@@ -206,7 +214,9 @@ export function adventures({player,updateProfile,start,playSound}) {
     for(const button of $('tiles').children) button.disabled=false
     function invitation() {
       if(!location.hash.startsWith('#pana=') || !$('game').hidden) return
-      const duel=parseDuel(location.hash,bank)
+      const {game,ticket,note}=inviteDetails(location.hash)
+      const duel=parseDuel(game,bank)
+      if (duel) Object.assign(duel,{ticket,note})
       if (duel) special('duel',duel)
       else {
         $('warning').textContent='El enlace del duelo está incompleto. Pide a tu pana que lo comparta otra vez.'
@@ -219,15 +229,8 @@ export function adventures({player,updateProfile,start,playSound}) {
   function result(finished,points,practice,stamped) {
     const link=new URL(location.pathname,location.origin)
     link.hash=duelHash(finished.queue,points)
-    $('invite').href='https://wa.me/?text='+encodeURIComponent('🇪🇨 ¡Te reto, mi pana! ¿Puedes superar mis '+points+' puntos en EcuaTrivia 593? '+link.href)
-    $('copyDuel').onclick=async()=>{
-      try {
-        await navigator.clipboard.writeText(link.href)
-        $('shared').textContent='¡Enlace copiado! Envíalo a tu pana.'
-      } catch {
-        $('shared').textContent=link.href
-      }
-    }
+    prepareInvitation(link,points)
+    deliverResult(finished.ticket,points,finished.correct)
     const rewards=[]
     if (!practice) {
       if (finished.kind==='tour') {

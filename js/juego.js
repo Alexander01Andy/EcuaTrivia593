@@ -1,8 +1,8 @@
 import { ranks, rankFor, reaction } from './rangos.js?v=9'
 import { lifelines } from './comodines.js?v=9'
 import { facebookProfile } from './facebook.js'
-import { alertsFor } from './avisos.js'
-import { adventures } from './aventuras.js'
+import { alertsFor } from './avisos.js?v=11'
+import { adventures } from './aventuras.js?v=11'
 import { modeNames, themed } from './modalidades.js'
 import { completeGame } from './premios.js'
 import { leagueProfile } from './ligas.js'
@@ -240,7 +240,7 @@ $('quit').onclick = () => {
 
 function show(id) {
   for (const view of ['home', 'game', 'result']) $(view).hidden = view !== id
-  if (id === 'home') refreshHome()
+  if (id === 'home') { refreshHome(); notices.checkDuels() }
   window.scrollTo(0, 0)
 }
 
@@ -255,7 +255,7 @@ function start(first, daily = null, kind = '', provinceIndex = null, duel = null
     queue = drawn.map(item => ({...item,original:item.answers,answers:shuffle(item.answers)}))
   }
   round = {
-    queue, kind, provinceIndex, target:duel?.target,
+    queue, kind, provinceIndex, target:duel?.target, ticket:duel?.ticket,
     duration, timeUsed: false, replies: [], region, daily, practice: Boolean(duel || daily?.complete), id: daily?.id ?? roundId(),
     index: 0, correct: 0, mistakes: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
   }
