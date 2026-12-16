@@ -1,9 +1,10 @@
+import { illustration, showPicture, review } from './galeria.js'
 import { tournament, number, shared } from './torneo.js'
 import { calendar, cupPoints } from './copa.js'
 import { record, regionOf, rollWeek } from './regiones.js'
 import { challenge, finishChallenge, roundId } from './reto.js'
 import { shareResult } from './compartir.js'
-import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js'
+import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=5'
 
 const $ = id => document.getElementById(id)
 const storageKey = 'ecua593'
@@ -121,9 +122,12 @@ avatars.forEach((name, index) => {
   radio.name = 'avatar'
   radio.value = index
   radio.setAttribute('aria-label', name)
-  radio.className = 'avatar'
-  radio.style.backgroundPosition = avatarPosition(index)
-  $('avatars').append(radio)
+  const option = document.createElement('label')
+  const face = document.createElement('span')
+  face.className = 'avatar'
+  face.style.backgroundPosition = avatarPosition(index)
+  option.append(radio, face)
+  $('avatars').append(option)
 })
 
 $('chooseRegion').onclick = $('profile').onclick = () => {
@@ -131,7 +135,7 @@ $('chooseRegion').onclick = $('profile').onclick = () => {
   $('location').value = player.province
   $('contribute').checked = player.contribute
   previewRegion()
-  $('avatars').children[player.avatar].checked = true
+  $('avatars').querySelectorAll('input')[player.avatar].checked = true
   $('editor').showModal()
 }
 $('settings').onsubmit = event => {
@@ -188,7 +192,7 @@ function start(first, daily = null) {
   startMusic()
   const region = player.regionChosen ? regionOf(player.province) : null
   round = {
-    region, daily, practice: Boolean(daily?.complete), id: daily?.id ?? roundId(),
+    replies: [], region, daily, practice: Boolean(daily?.complete), id: daily?.id ?? roundId(),
     queue: daily ? dailyRound(bank, daily.day) : newRound(bank, first),
     index: 0, correct: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
   }
@@ -210,6 +214,7 @@ function renderQuestion() {
   $('counter').textContent = 'Pregunta ' + (round.index + 1) + ' de 10'
   $('category').textContent = categories[item.id]
   artPosition($('illustration'), item.id)
+  showPicture(item)
   $('question').textContent = item.question
   $('answers').replaceChildren()
   $('feedback').replaceChildren()
@@ -222,7 +227,9 @@ function renderQuestion() {
     const button = document.createElement('button')
     const letter = document.createElement('span')
     letter.textContent = 'ABCD'[i]
-    button.append(letter, document.createTextNode(value))
+    button.append(letter)
+    if (item.pictures.choices) button.append(illustration(item.pictures.choices[value]))
+    button.append(document.createTextNode(value))
     button.value = value
     button.onclick = () => answer(value)
     $('answers').append(button)
@@ -270,6 +277,8 @@ function answer(value) {
   const seconds = Math.max(0, Math.ceil((round.deadline - performance.now()) / 1000))
   if (!seconds) value = null
   const item = round.queue[round.index]
+  round.replies.push(value)
+  showPicture(item,true)
   const right = value === item.correct
   const oldPoints = cupPoints(round)
   if (right) {
@@ -348,6 +357,7 @@ $('next').onclick = () => {
   $('newLevel').textContent = (level() > before ? '¡Subiste al nivel ' + level() + '!' : 'Nivel ' + level()) +
     ' · ' + number(player.points) + ' pts personales'
   $('replay').lastChild.textContent = daily ? 'Partida normal' : 'Volver a jugar'
+  $('reviewButton').onclick = () => review(finished.queue,finished.replies)
   shareResult({ correct, points, region, daily, practice })
   show('result')
   $('summary').focus({ preventScroll: true })

@@ -21,8 +21,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/ecuador.webp" as="image">
-  <link rel="stylesheet" href="css/juego.css">
-  <script type="module" src="js/juego.js"></script>
+  <link rel="stylesheet" href="css/juego.css?v=5">
+  <script type="module" src="js/juego.js?v=5"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -142,7 +142,10 @@
       </div>
       <progress id="timebar" max="20" value="20" aria-label="Tiempo restante"></progress>
       <div class="scoreline"><span id="mode"></span><span id="run"></span><b id="livePoints"></b></div>
-      <div class="topic"><span class="art" id="illustration"></span><span id="category"></span></div>
+      <div class="topic" id="topic">
+        <div id="scene" aria-hidden="true"></div>
+        <div class="subject"><span class="art" id="illustration"></span><span id="category"></span></div>
+      </div>
       <h2 id="question" tabindex="-1"></h2>
       <div id="answers"></div>
       <button class="chip" id="hint">Comodín 50/50 <span class="coin"><svg><use href="#star"/></svg></span>15</button>
@@ -159,6 +162,7 @@
       <div class="prizes"><span id="earned"></span><span id="reward"></span></div>
       <p id="newLevel"></p>
       <p class="note" id="regionResult" role="status"></p>
+      <button class="chip" id="reviewButton"><svg><use href="#cards"/></svg>Repasar las 10 respuestas</button>
       <button class="gold" id="replay"><svg><use href="#triangle"/></svg>Volver a jugar</button>
       <div class="actions"><button id="share">Compartir</button><button id="back">Ir al inicio</button></div>
       <div class="social">
@@ -169,6 +173,13 @@
     </section>
   </main>
 
+  <dialog id="review" aria-labelledby="reviewTitle">
+    <button class="round close" aria-label="Cerrar repaso"><svg><use href="#close"/></svg></button>
+    <h2 id="reviewTitle">Tu partida</h2>
+    <p>Toca cada tarjeta para ver la pregunta y la explicación.</p>
+    <ol id="reviewList"></ol>
+    <button class="gold close">Volver al resultado</button>
+  </dialog>
   <dialog id="editor" aria-labelledby="editorTitle">
     <form id="settings">
       <button type="button" class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
@@ -185,6 +196,7 @@
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
     <h2 id="infoTitle">Cómo jugar</h2>
     <p>Empieza al azar o toca una categoría. Cada partida tiene 10 preguntas de las 7 categorías. Tienes 20 segundos para cada respuesta.</p>
+    <p>Las ilustraciones acompañan la pregunta. Al responder verás la solución y al final podrás repasar las diez tarjetas.</p>
     <h3>Música y regiones</h3>
     <p>La nota musical activa o pausa la música. El altavoz controla los efectos. En tu perfil, elige tu provincia y marca «Participar en la Copa Nacional» para sumar aciertos a tu región.</p>
     <h3>La batalla de las regiones</h3>

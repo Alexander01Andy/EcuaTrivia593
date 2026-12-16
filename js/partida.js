@@ -1,3 +1,4 @@
+import { picturesFor } from '../data/ilustraciones.js'
 import { readTotals } from './regiones.js'
 
 export const categories = ['Historia', 'Geografía', 'Cultura', 'Gastronomía', 'Deportes', 'Naturaleza', 'Pop ecuatoriano']
@@ -18,18 +19,20 @@ export function shuffle(items, random = Math.random) {
 }
 
 export function prepareBank(rows) {
+  if (rows.length !== 600) throw new Error('Banco incompleto')
+  const pictures = picturesFor(rows)
   const pools = categories.map(() => [])
   const prompts = new Set()
-  for (const [id, question, correct, b, c, d, detail] of rows) {
+  for (const [index, [id, question, correct, b, c, d, detail]] of rows.entries()) {
     const answers = [correct, b, c, d]
     if (!pools[id] || prompts.has(question) || new Set(answers).size !== 4 ||
         ![question, ...answers, detail].every(value => typeof value === 'string' && value.trim())) {
       throw new Error('Pregunta inválida')
     }
     prompts.add(question)
-    pools[id].push({ id, question, correct, answers, detail })
+    pools[id].push({ id, question, correct, answers, detail, pictures: pictures[index] })
   }
-  if (rows.length !== 600 || pools.some(pool => pool.length < 2)) throw new Error('Banco incompleto')
+  if (pools.some(pool => pool.length < 2)) throw new Error('Banco incompleto')
   return pools
 }
 

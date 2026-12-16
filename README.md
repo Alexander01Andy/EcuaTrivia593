@@ -10,6 +10,12 @@ Cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segund
 
 Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
 
+## Preguntas ilustradas
+
+Cada una de las 600 preguntas tiene una escena de contexto. Si la imagen específica pudiera revelar la solución, el juego la reserva para después de responder. En 189 preguntas, las cuatro opciones tienen miniaturas que se barajan junto con el texto. Toca **Repasar las 10 respuestas** al terminar para revisar aciertos, errores y explicaciones con imágenes.
+
+Se usan 289 ilustraciones temáticas entre las distintas preguntas. Son interpretaciones artísticas generadas para el juego y pueden compartir motivos. El texto y la explicación del banco original siguen siendo la referencia. Las ocho láminas WebP se cargan según se necesitan y se reutilizan. Si alguna no carga, las opciones siguen disponibles como texto.
+
 ## Copa Nacional y reto diario
 
 Guarda tu provincia y marca «Participar en la Copa Nacional» en el perfil para representar a Costa, Sierra, Amazonía, Insular o Exterior. Las partidas anteriores a la elección quedan fuera. Toca **Copa Nacional** para consultar los puntos y el porcentaje de aciertos de cada región, tanto históricos como de esta semana. La precisión se calcula sobre todas las preguntas de las partidas terminadas.
@@ -32,6 +38,8 @@ Al final de cada partida, WhatsApp prepara el resultado y el enlace. Facebook ab
 
 - `index.html` contiene las pantallas y diálogos.
 - `css/juego.css` contiene el diseño adaptable y las animaciones.
+- `data/ilustraciones.js` asigna viñetas de `assets/preguntas/` a las filas del banco original. Si cambia el orden del banco hay que actualizar estas asignaciones y revisar las pruebas.
+- `js/galeria.js` carga las ilustraciones y crea el repaso de la partida.
 - `js/partida.js` valida el banco, prepara las partidas y lee los perfiles.
 - `js/copa.js` define las fechas y los puntos del navegador y del servidor.
 - `js/reto.js` gestiona la participación diaria y `js/compartir.js` crea las invitaciones.
@@ -54,11 +62,14 @@ Abre [el juego local](http://127.0.0.1:3000/). En otra terminal, con Node.js 22.
 ```sh
 node tests/partida.mjs
 npm install --no-save --package-lock=false playwright
-npx playwright install chromium
-GAME_URL=http://127.0.0.1:3000/ node tests/navegador.cjs
+npx playwright install chromium webkit
+export GAME_URL=http://127.0.0.1:3000/
+node tests/navegador.cjs
+node tests/ilustraciones.cjs
+node tests/avatares.cjs
 ```
 
-La primera prueba compara la huella SHA-256 de los datos con el banco original y simula 10 000 partidas. La segunda usa Chromium y comprueba los controles, el perfil, las recompensas, el temporizador, la recuperación de errores y los tamaños de pantalla. Se puede indicar un ejecutable con `CHROMIUM` y un directorio existente para las capturas con `CAPTURES`.
+La primera prueba compara la huella SHA-256 de los datos con el banco original y simula 10 000 partidas. La segunda usa Chromium y comprueba los controles, el perfil, las recompensas, el temporizador, la recuperación de errores y los tamaños de pantalla. Las pruebas de ilustraciones recorren las preguntas y soluciones en cuatro anchos, además de simular un fallo de carga de los dibujos. Las pruebas de avatares usan los perfiles móviles de Playwright en WebKit y Chromium para comprobar la forma circular del selector, la interacción táctil y la persistencia. Se puede indicar un ejecutable con `CHROMIUM` o `WEBKIT` y un directorio existente para las capturas con `CAPTURES`.
 
 ## Publicación
 
