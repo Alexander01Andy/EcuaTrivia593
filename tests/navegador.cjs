@@ -234,11 +234,22 @@ async function test(browser) {
     isMobile: true, hasTouch: true, viewport: {width: 320,height: 600}, reducedMotion:'reduce'
   })
   monitor(touch)
-  await touch.addInitScript(()=>localStorage.setItem('ecua593', JSON.stringify({
-    alias:'Exploradora de Galápagos', province:'Santo Domingo de los Tsáchilas', coins:12000
-  })))
+  const {calendar} = await import('../js/copa.js')
+  const score = points => ({games:12,hits:12,points})
+  const weekly = {Costa:score(2000),Sierra:score(2000),Exterior:score(1700),Insular:score(1700),Amazonía:score(1500)}
+  await touch.addInitScript(({week,weekly})=>localStorage.setItem('ecua593', JSON.stringify({
+    alias:'Exploradora de Galápagos', province:'Santo Domingo de los Tsáchilas', coins:12000, week, weekly
+  })),{weekly,week:calendar().week})
   await touch.goto(base)
   await checkLogo(touch)
+  await touch.waitForSelector('#highlights b')
+  assert.deepEqual(await touch.locator('#highlights b').allTextContents(),['1','1','3','3'])
+  assert.match(await touch.textContent('#untilReset'),/Se renueva en \d+ h \d+ min/)
+  assert.equal(await touch.evaluate(()=>document.documentElement.scrollWidth),320)
+  await touch.tap('[data-view=totals]')
+  assert.equal(await touch.locator('#highlights b').count(),0)
+  await touch.tap('[data-view=weekly]')
+  assert.equal(await touch.locator('#highlights b').count(),4)
   await touch.tap('#profile')
   await touch.locator('#avatars input').last().tap()
   await touch.tap('#settings .gold')

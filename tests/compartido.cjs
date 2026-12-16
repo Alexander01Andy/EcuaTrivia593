@@ -57,6 +57,8 @@ async function test(browser) {
     return sequence
   }
   const first = await open()
+  await first.waitForFunction(()=>document.querySelector('#scope').textContent.startsWith('Todas'))
+  assert.match(await first.textContent('#highlights'),/Abre el marcador/)
   await play(first,'Napo',true)
   await first.waitForFunction(()=>document.querySelector('#regionResult').textContent.includes('Sumaste'))
   assert.equal(sent.length,1)
@@ -69,6 +71,14 @@ async function test(browser) {
   await second.click('[data-metric=percent]')
   assert.equal(await second.textContent('#standings .leading b'),'100 %')
   assert.equal(await second.textContent('#played'),'0')
+  await second.click('[data-view=totals]')
+  await second.click('#cup')
+  assert.equal(await second.getAttribute('[data-metric=points]','aria-pressed'),'true')
+  assert.equal(await second.getAttribute('[data-period=totals]','aria-pressed'),'true')
+  await second.click('[data-view=weekly]')
+  await second.click('#cup')
+  assert.equal(await second.getAttribute('[data-period=weekly]','aria-pressed'),'true')
+  assert.match(await second.textContent('#highlights'),/Amazonía2[.,]?350 pts/)
   await play(second,'Azuay',false)
   assert.equal(sent.length,1)
   await second.click('#back')
@@ -108,6 +118,8 @@ async function test(browser) {
   await second.reload()
   await second.waitForFunction(()=>document.querySelector('#scope').textContent.includes('Sin conexión'))
   assert.equal(await second.textContent('#standings .leading span'),'Sierra')
+  assert.match(await second.textContent('#highlights'),/Datos locales/)
+  assert.match(await second.textContent('#highlights'),/Sierra/)
   db.close()
   console.log('Dos perfiles, reto diario, práctica, redes, participación y desconexión correctos.')
 }

@@ -21,8 +21,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/ecuador.webp" as="image">
-  <link rel="stylesheet" href="css/juego.css?v=5">
-  <script type="module" src="js/juego.js?v=5"></script>
+  <link rel="stylesheet" href="css/juego.css?v=6">
+  <script type="module" src="js/juego.js?v=6"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -79,15 +79,20 @@
       <div id="loadingError" hidden role="alert">No se pudo cargar el banco de preguntas. <button id="retry">Reintentar</button></div>
 
       <div class="modes">
-        <button id="daily" disabled>
-          <svg class="calendar"><use href="#calendar"/></svg>
-          <span>Reto diario<small id="dailyLabel">Las mismas 10 para todos</small></span>
-          <svg class="chevron"><use href="#down"/></svg>
-        </button>
-        <button id="cup">
-          <span class="art trophy"></span>
-          <span>Copa Nacional<small id="cupLabel">Ver clasificación</small></span>
-          <svg class="chevron"><use href="#down"/></svg>
+        <section class="banner podium" aria-labelledby="cupTitle">
+          <h2 id="cupTitle">Copa Nacional</h2>
+          <div id="cupPeriod" role="group" aria-label="Resultados destacados">
+            <button data-view="weekly" aria-pressed="true">Esta semana</button>
+            <button data-view="totals" aria-pressed="false">Histórico</button>
+          </div>
+          <div id="highlights" aria-live="polite" aria-atomic="true"></div>
+          <button id="cup" class="bannerAction">Ver clasificación<svg><use href="#down"/></svg></button>
+        </section>
+        <button class="banner" id="daily" disabled>
+          <span class="dailyTime"><svg><use href="#time"/></svg><span id="untilReset"></span></span>
+          <strong>Reto diario</strong>
+          <span id="dailyInfo">Las mismas 10 preguntas para todos</span>
+          <span class="bannerAction"><span id="dailyLabel">Jugar el reto</span><svg><use href="#down"/></svg></span>
         </button>
       </div>
       <div class="player panel">

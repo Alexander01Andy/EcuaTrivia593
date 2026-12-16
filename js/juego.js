@@ -1,5 +1,5 @@
 import { illustration, showPicture, review } from './galeria.js'
-import { tournament, number, shared } from './torneo.js'
+import { tournament, number, shared } from './torneo.js?v=6'
 import { calendar, cupPoints } from './copa.js'
 import { record, regionOf, rollWeek } from './regiones.js'
 import { challenge, finishChallenge, roundId } from './reto.js'
@@ -104,7 +104,10 @@ const cup = tournament(player)
 
 function refreshHome() {
   const today = challenge()
-  $('dailyLabel').textContent = today.complete ? number(today.points) + ' pts · Practicar' : 'Las mismas 10 para todos'
+  const minutes = Math.ceil((Date.parse(today.day + 'T00:00:00-05:00') + 86400000 - Date.now()) / 60000)
+  $('untilReset').textContent = 'Se renueva en ' + Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min'
+  $('dailyInfo').textContent = today.complete ? '¡Reto completado! ' + number(today.points) + ' pts' : 'Las mismas 10 preguntas para todos'
+  $('dailyLabel').textContent = today.complete ? 'Practicar' : 'Jugar el reto'
   $('daily').classList.toggle('finished', today.complete)
   cup.render()
   cup.sync()
