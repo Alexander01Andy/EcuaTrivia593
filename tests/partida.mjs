@@ -87,3 +87,15 @@ for (const {pictures,answers} of pools.flat()) {
 assert.equal(illustratedChoices,189)
 assert.equal(seen.size,289)
 console.log('600 preguntas con 289 ilustraciones y 189 juegos de cuatro opciones ilustradas.')
+
+const {rankFor,reaction} = await import('../js/rangos.js')
+for(const [min,max,title] of [
+  [1,5,'Guagua sapo'], [6,10,'Pana pilas'], [11,20,'Ñaño sabiondo'],
+  [21,30,'Chulla avión'], [31,50,'Orgullo nacional'], [51,75,'Maestro tricolor'],
+  [76,99,'Leyenda del Ecuador'], [100,125,'Rey del 593 👑']
+]) {
+  for(let i=min;i<=max;i++) assert.equal(rankFor(i).title,title)
+}
+assert.equal(reaction(true,1),'¡Eres un duro, mi pana!')
+assert.equal(reaction(true,5),reaction(true,1))
+console.log('Rangos del nivel 1 al 125 y primera frase de acierto correctos.')

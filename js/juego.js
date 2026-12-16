@@ -1,3 +1,4 @@
+import { ranks, rankFor, reaction } from './rangos.js'
 import { lifelines } from './comodines.js'
 import { illustration, showPicture, review } from './galeria.js'
 import { tournament, number, shared } from './torneo.js?v=6'
@@ -39,6 +40,9 @@ function updateProfile() {
   $('music').setAttribute('aria-pressed', player.music)
   $('music').title = player.music ? 'Pausar música' : 'Activar música'
   $('level').textContent = 'Nivel ' + level()
+  const rank = rankFor(level())
+  $('rank').textContent = rank.title
+  $('ranksButton').setAttribute('aria-label', rank.title + '. Ver rangos de jugador')
   $('xp').textContent = player.xp % 1000 + ' / 1000 XP'
   $('progress').value = player.xp % 1000
   $('best').textContent = player.best + '/10'
@@ -179,6 +183,23 @@ document.querySelectorAll('dialog').forEach(dialog => {
     }
   }
 })
+$('ranksButton').onclick = () => {
+  const current = rankFor(level())
+  const next = ranks[ranks.indexOf(current)+1]
+  $('rankProgress').textContent = next
+    ? 'Te faltan ' + number((next.start-1)*1000 - player.xp) + ' XP para llegar a ' + next.title + '.'
+    : '¡Alcanzaste el rango más alto!'
+  $('rankList').replaceChildren(...ranks.map((rank,i) => {
+    const row = document.createElement('li')
+    if (rank === current) row.setAttribute('aria-current','true')
+    const range = document.createElement('span')
+    range.textContent = 'Nivel ' + rank.start + (ranks[i+1] ? '–' + (ranks[i+1].start-1) : '+')
+    row.append(range,rank.title)
+    return row
+  }))
+  openDialog('ranksDialog')
+}
+
 $('rules').onclick = $('wallet').onclick = () => openDialog('info')
 $('exit').onclick = () => openDialog('leave')
 $('quit').onclick = () => {
@@ -199,7 +220,7 @@ function start(first, daily = null) {
   round = {
     duration, timeUsed: false, replies: [], region, daily, practice: Boolean(daily?.complete), id: daily?.id ?? roundId(),
     queue: daily ? dailyRound(bank, daily.day) : newRound(bank, first),
-    index: 0, correct: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
+    index: 0, correct: 0, mistakes: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
   }
   $('mode').textContent = round.practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional'
   show('game')
@@ -293,7 +314,8 @@ function answer(button) {
   }
   $('lifelines').hidden = true
   const title = document.createElement('b')
-  title.textContent = right ? '¡Correcto! +' + (cupPoints(round) - oldPoints) + ' pts' : value === null ? 'Se acabó el tiempo' : '¡Sigue intentando!'
+  title.textContent = right ? reaction(true,round.correct) + ' +' + (cupPoints(round) - oldPoints) + ' pts'
+    : value === null ? 'Se acabó el tiempo' : reaction(false,++round.mistakes)
   $('feedback').append(title, document.createTextNode(item.detail))
   $('next').textContent = round.index === 9 ? 'Ver resultados' : 'Siguiente'
   $('next').hidden = false
@@ -346,6 +368,8 @@ $('next').onclick = () => {
   $('reward').textContent = '+' + correct * 5 + ' monedas'
   $('newLevel').textContent = (level() > before ? '¡Subiste al nivel ' + level() + '!' : 'Nivel ' + level()) +
     ' · ' + number(player.points) + ' pts personales'
+  const rank = rankFor(level())
+  $('resultRank').textContent = (rank !== rankFor(before) ? '¡Nuevo rango! ' : '') + rank.title
   $('replay').lastChild.textContent = daily ? 'Partida normal' : 'Volver a jugar'
   $('reviewButton').onclick = () => review(finished.queue,finished.replies)
   shareResult({ correct, points, region, daily, practice })
