@@ -1,3 +1,4 @@
+import { duelCode, duelLifetime, duelLimit, writeCode } from '../js/clave-duelo.js'
 import { calendar, cupPoints } from '../js/copa.js'
 
 import { countries } from '../js/paises.js'
@@ -64,15 +65,57 @@ async function submit(db, result, week, month, now) {
   await db.batch(statements)
 }
 
+// Quien recibe una invitación puede devolver su resultado, pero no leer el buzón.
+async function duels(request,db,pathname,now) {
+  const empty=status=>new Response(null,{status,headers})
+  if (request.method!=='POST') return empty(405)
+  if (request.headers.get('Origin')!==origin) return empty(403)
+  if (request.headers.get('Content-Type')!=='application/json') return empty(415)
+  if (Number(request.headers.get('Content-Length'))>1024) return empty(413)
+  const data=await request.json().catch(()=>null)
+  if (!data || typeof data!=='object' || Array.isArray(data)) return empty(400)
+  const isCode=s=>typeof s==='string' && duelCode.test(s)
+  if (pathname==='/duelos/avisos') {
+    const {keys}=data
+    if (Object.keys(data).length!==1 || !Array.isArray(keys) || !keys.length ||
+        keys.length>duelLimit || !keys.every(isCode)) return empty(400)
+    const links=await Promise.all(keys.map(writeCode))
+    const [rows]=await db.batch([db.prepare(
+      'SELECT link,receipt,points,correct,finished FROM duel_replies WHERE expires>? AND link IN ('+
+      links.map(()=>'?').join(',')+') ORDER BY finished DESC'
+    ).bind(now,...links)])
+    return Response.json({results:rows.results},{headers})
+  }
+  const {link,receipt,points,correct,created}=data
+  if (Object.keys(data).length!==5 || !isCode(link) || !isCode(receipt) ||
+      !Number.isSafeInteger(created) || created>now+300000 ||
+      !Number.isInteger(correct) || correct<0 || correct>10 ||
+      !Number.isInteger(points) || points%50!==0 || points<correct*100 ||
+      points>cupPoints({correct,fast:correct,bestRun:correct})) return empty(400)
+  if (created+duelLifetime<=now) return empty(410)
+  const [, , saved]=await db.batch([
+    db.prepare('DELETE FROM duel_replies WHERE expires<=?').bind(now),
+    db.prepare(`INSERT OR IGNORE INTO duel_replies (link,receipt,points,correct,finished,expires)
+      SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM duel_replies WHERE link=?)<20`)
+      .bind(link,receipt,points,correct,now,created+duelLifetime,link),
+    db.prepare('SELECT points,correct FROM duel_replies WHERE link=? AND receipt=?').bind(link,receipt)
+  ])
+  const previous=saved.results[0]
+  if (!previous) return empty(429)
+  if (previous.points!==points || previous.correct!==correct) return empty(409)
+  return empty(204)
+}
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url)
     if (pathname === '/') return Response.redirect(origin + '/EcuaTrivia593/', 302)
-    if (!['/regiones','/ligas'].includes(pathname)) return new Response(null, { status: 404 })
+    if (!['/regiones','/ligas','/duelos','/duelos/avisos'].includes(pathname)) return new Response(null, { status: 404 })
     const empty = status => new Response(null, { status, headers })
     const now = Date.now()
     const { day, week, previous } = calendar(now)
     if (request.method === 'OPTIONS') return empty(204)
+    if (pathname.startsWith('/duelos')) return duels(request,env.DB,pathname,now)
     const month = day.slice(0,7)
     if (pathname === '/ligas') {
       if (request.method !== 'GET') return empty(405)

@@ -55,3 +55,32 @@
 .privacy p,.privacy li { margin: 12px 0 }
 .privacy a { color: #9ee4ff }
 .privacy ol { padding-left: 20px }
+#duelToast {
+  width: 100%; padding: 13px 15px; border-radius: 17px; margin: 0 0 16px;
+  background: linear-gradient(110deg,#5630ab,#225ec9); color: #fff3a4; font-weight: 1000;
+  box-shadow: inset 0 0 0 1px #cab8ff,0 4px #0e1648
+}
+#duelToast::before { content: "★"; color: var(--gold); font-size: 24px }
+#duelSection { padding: 12px; margin-bottom: 16px; border-radius: 18px; background: #101943 }
+#duelSection h3,#duelDelivery,#duelConsent { color: #ffe478 }
+#duelDelivery { margin-bottom: 12px }
+#retryDuel,#playPrivately { display: flex; margin: 12px auto }
+#duelInbox { max-height: 255px; overflow: auto; margin: 10px 0; padding: 0; list-style: none }
+#duelInbox li { display: grid; gap: 5px; border-radius: 14px; padding: 12px; margin: 6px 0; font-size: 14px; background: #233269 }
+#duelInbox .unread { border: 1px solid #ffc72f; background: linear-gradient(120deg,#453a97,#243b88) }
+#duelInbox strong { color: #ffeb78; font-size: 18px }
+#duelInbox small { font-size: 13px; overflow-wrap: anywhere; color: #cdd7ff; margin: auto }
+#duelSync:empty { display: none }
+#watchOptions { background: #111a4766; border-radius: 13px; padding: 10px 14px; margin: 8px auto 12px; max-width: 380px }
+#watchOptions label,#duelSetting { font-size: 15px; cursor: pointer; margin: 7px auto; text-align: center }
+#watchOptions input[type=checkbox],#duelSetting input[type=checkbox] {
+  display: inline-block; vertical-align: middle; width: 20px; height: 20px; margin: 0 4px 0 0; accent-color: var(--gold)
+}
+#watchOptions:not(:has(:checked)) p { display:none }
+#watchOptions p { margin: 9px auto 2px; color: #d3ddff; font-size: 13px }
+#duelLabel { font-size: 16px; text-align: center }
+#duelNews { margin: 8px auto 16px; display: flex; padding: 8px 12px; color: #ffea75 }
+#duelInbox .matchScore { display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; background: #10194385; padding: 8px 0; margin: 3px 0 }
+.matchScore span { font-size: 13px; font-weight: 850; color: #c9d6ff }
+.matchScore span + span { border-left: 1px solid #8497ff80 }
+.matchScore b { display: block; font-size: 17px; color: white; font-weight: 1000 }

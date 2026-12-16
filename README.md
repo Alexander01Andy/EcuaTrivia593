@@ -14,7 +14,7 @@ Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar u
 
 - **Ruleta diaria** regala un giro al día con monedas o una carga de 50/50 o 2 intentos. El premio se guarda al girar. Las cargas se usan antes de cobrar monedas.
 - **Misiones** guarda tres cofres diarios. Termina una partida, acumula diez aciertos y encadena cuatro respuestas correctas. El primer cofre da cinco monedas por día de racha, hasta 35. Los otros dos sortean premios. El día cambia a las 00:00 de Ecuador continental.
-- **Reta a tu pana** prepara un enlace al terminar. Puedes copiarlo o abrir WhatsApp. El fragmento del enlace contiene los identificadores de las preguntas, el orden de las opciones y el puntaje. Quien lo recibe puede comparar resultados y retar de vuelta. El duelo es amistoso, con comodines gratis, sin recompensas ni envío de puntos. El enlace se puede modificar y el resultado del amigo solo se conoce si lo comparte.
+- **Reta a tu pana** prepara un enlace al terminar. Puedes copiarlo o abrir WhatsApp. El fragmento del enlace contiene los identificadores de las preguntas, el orden de las opciones y el puntaje. Quien lo recibe puede comparar resultados y retar de vuelta. El duelo es amistoso, con comodines gratis, sin recompensas ni puntos para la Copa. El enlace se puede modificar y la comparación es recreativa.
 - **Recorre Ecuador** permite elegir una de las 24 provincias en el mapa o en la lista. Su capital abre la ronda. Con cinco aciertos ganas el sello y descubres un lugar turístico. El mapa simplificado usa datos de [Natural Earth](https://www.naturalearthdata.com/) de dominio público, con Galápagos en un recuadro. Las imágenes son ilustraciones de referencia de cada provincia.
 - **La Tri** tiene 23 preguntas adicionales de fútbol, historia y cultura de la hinchada, separadas del banco original. **Modo ñaño** pone a prueba tus conocimientos de fiestas, comidas y expresiones ecuatorianas. Ambos incluyen diez preguntas de siete categorías.
 - **Batalla de provincias**, **Orgullo migrante** y **Salón de la Fama** muestran las ligas semanales y mensuales en la versión publicada. Activa la Copa y las ligas en el perfil. Para el exterior, elige también el país de residencia.
@@ -153,6 +153,14 @@ La campana agrupa los retos, cofres, giros gratis y rachas en riesgo. La hora in
 
 Los avisos del navegador son opcionales, con un mensaje inicial de confirmación. Requieren permiso, una página segura, soporte de notificaciones y el inicio del juego abierto a la hora seleccionada. El navegador puede suspender pestañas en segundo plano. No hay un servidor de notificaciones push. La hora y la preferencia del dispositivo se guardan en `ecua593.avisos`. El trabajador de servicio `avisos-sw.js` permite abrir la campana desde el aviso y no intercepta las solicitudes de red.
 
+## Resultados de retos entre amigos
+
+Tras una partida, deja «Avísame cuando termine mi pana» marcado y copia el enlace del duelo o usa «Retar por WhatsApp». Puedes ponerle un nombre privado a ese enlace. Si lo compartes con un grupo, todas sus respuestas llevarán ese nombre. El invitado elige «Jugar y avisar» para devolver el resultado al llegar a la pantalla final, o «Jugar sin avisar» para mantenerse en privado. Los enlaces anteriores se pueden seguir jugando sin avisos.
+
+La campana muestra el ganador, ambos puntajes y los aciertos del invitado. El remitente puede marcar los resultados como leídos y consultar hasta 20 enlaces recientes en el navegador desde el que los compartió. Cada enlace admite 20 respuestas durante 7 días desde su creación. No se requiere cuenta. Si activas los avisos del navegador, puedes pedir además una notificación al llegar una respuesta. El juego revisa el buzón al abrir el inicio o la campana y cada 30 segundos si la pestaña está visible y no hay partida en curso. Con la aplicación cerrada los resultados se consultarán al volver.
+
+La clave de lectura de cada reto se guarda en `ecua593.duelos`. Solo su huella viaja en el enlace. El marcador recibe la clave por HTTPS para consultar el buzón y guarda la huella, un recibo aleatorio, los puntos, los aciertos y las fechas de entrega y vencimiento. No se envían el nombre del reto, el perfil ni el alias. La ruta `POST /duelos` admite reintentos sin duplicar la misma entrega, y `POST /duelos/avisos` devuelve las respuestas vigentes. La migración `0003_duelos.sql` es independiente de las tablas de la Copa. Los registros vencidos se limpian en las siguientes entregas.
+
 ## Vinculación opcional con Facebook
 
 La vinculación local está desactivada hasta registrar una aplicación de Meta con Facebook Login para web. El botón de compartir resultados sigue disponible. El proyecto no almacena claves de acceso de Meta. Estos son los pasos de configuración.
@@ -167,6 +175,8 @@ Para comprobar la bandeja y el flujo de cuenta, ejecuta estas pruebas.
 
 ```sh
 node tests/avisos.mjs
+node tests/duelos.mjs
+node tests/duelos.cjs
 node tests/avisos.cjs
 node tests/facebook.cjs
 ```
