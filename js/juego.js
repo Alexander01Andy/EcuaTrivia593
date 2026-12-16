@@ -1,3 +1,4 @@
+import { lifelines } from './comodines.js'
 import { illustration, showPicture, review } from './galeria.js'
 import { tournament, number, shared } from './torneo.js?v=6'
 import { calendar, cupPoints } from './copa.js'
@@ -9,7 +10,6 @@ import { categories, places, prepareBank, shuffle, newRound, dailyRound, readPro
 const $ = id => document.getElementById(id)
 const storageKey = 'ecua593'
 const duration = 20
-const hintCost = 15
 const level = () => Math.floor(player.xp / 1000) + 1
 const player = loadProfile()
 let bank, round, clock, audio
@@ -101,6 +101,8 @@ function artPosition(element, index) {
 }
 
 const cup = tournament(player)
+const aids = lifelines({current: () => round, player, updateProfile, tick, playSound, shuffle})
+$('aidHelp').onclick = () => openDialog('aidInfo')
 
 function refreshHome() {
   const today = challenge()
@@ -195,7 +197,7 @@ function start(first, daily = null) {
   startMusic()
   const region = player.regionChosen ? regionOf(player.province) : null
   round = {
-    replies: [], region, daily, practice: Boolean(daily?.complete), id: daily?.id ?? roundId(),
+    duration, timeUsed: false, replies: [], region, daily, practice: Boolean(daily?.complete), id: daily?.id ?? roundId(),
     queue: daily ? dailyRound(bank, daily.day) : newRound(bank, first),
     index: 0, correct: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
   }
@@ -222,9 +224,7 @@ function renderQuestion() {
   $('answers').replaceChildren()
   $('feedback').replaceChildren()
   $('next').hidden = true
-  $('hint').hidden = round.practice
-  $('hint').disabled = player.coins < hintCost
-  $('hint').title = $('hint').disabled ? 'No tienes suficientes monedas' : 'Descartar dos opciones'
+  aids.begin()
   const choices = round.daily ? item.answers : shuffle(item.answers)
   choices.forEach((value, i) => {
     const button = document.createElement('button')
@@ -234,7 +234,7 @@ function renderQuestion() {
     if (item.pictures.choices) button.append(illustration(item.pictures.choices[value]))
     button.append(document.createTextNode(value))
     button.value = value
-    button.onclick = () => answer(value)
+    button.onclick = () => answer(button)
     $('answers').append(button)
   })
   $('question').focus({ preventScroll: true })
@@ -258,38 +258,25 @@ function runClock() {
   tick()
 }
 
-$('hint').onclick = () => {
-  if (round.practice || round.locked || $('hint').disabled || player.coins < hintCost) return
-  if (performance.now() >= round.deadline) return answer(null)
-  const wrong = [...$('answers').children].filter(b => b.value !== round.queue[round.index].correct)
-  shuffle(wrong).slice(0, 2).forEach(button => {
-    button.disabled = true
-    button.classList.add('discarded')
-  })
-  $('hint').disabled = true
-  $('hint').title = 'Comodín usado'
-  player.coins -= hintCost
-  updateProfile()
-  playSound(600, 500)
-}
-
-function answer(value) {
-  if (round.locked) return
+function answer(button) {
+  if (!round || round.locked || button?.disabled) return
+  const now = performance.now()
+  const seconds = Math.max(0, Math.ceil((round.deadline - now) / 1000))
+  const value = seconds && button ? button.value : null
+  const item = round.queue[round.index]
+  if (value !== null && value !== item.correct && aids.retry(button)) return
   round.locked = true
   clearInterval(clock)
-  const seconds = Math.max(0, Math.ceil((round.deadline - performance.now()) / 1000))
-  if (!seconds) value = null
-  const item = round.queue[round.index]
   round.replies.push(value)
   showPicture(item,true)
   const right = value === item.correct
   const oldPoints = cupPoints(round)
   if (right) {
     round.correct++
-    round.xp += 100 + seconds * 5
+    round.xp += 100 + Math.min(seconds,duration) * 5
     round.streak++
     round.bestRun = Math.max(round.bestRun, round.streak)
-    if (performance.now() - round.started < 5000) round.fast++
+    if (!round.retried && now - round.started < 5000) round.fast++
     playSound(660, 880, 1047)
   } else {
     round.streak = 0
@@ -304,7 +291,7 @@ function answer(value) {
       button.firstChild.textContent = correct ? '✓' : '✕'
     }
   }
-  $('hint').hidden = true
+  $('lifelines').hidden = true
   const title = document.createElement('b')
   title.textContent = right ? '¡Correcto! +' + (cupPoints(round) - oldPoints) + ' pts' : value === null ? 'Se acabó el tiempo' : '¡Sigue intentando!'
   $('feedback').append(title, document.createTextNode(item.detail))
