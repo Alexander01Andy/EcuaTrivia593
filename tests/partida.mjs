@@ -69,3 +69,21 @@ assert.deepEqual(player.previous,totals)
 assert.deepEqual(player.weekly,readTotals())
 assert.equal(standings(player.previous,'points')[0].name,'Sierra')
 console.log('Reto diario, bonos y medianoche de Ecuador continental correctos.')
+
+const seen = new Set()
+let illustratedChoices = 0
+for (const {pictures,answers} of pools.flat()) {
+  const {prompt,reveal,choices} = pictures
+  for (const {sheet,cell} of [prompt,reveal,...Object.values(choices ?? {})]) {
+    assert.ok(Number.isInteger(cell) && cell >= 0 && cell < (sheet === 'cocina' ? 40 : 36))
+    seen.add(sheet + '/' + cell)
+  }
+  if (choices) {
+    illustratedChoices++
+    assert.deepEqual(Object.keys(choices).sort(),[...answers].sort())
+    assert.equal(new Set(Object.values(choices)).size,4)
+  }
+}
+assert.equal(illustratedChoices,189)
+assert.equal(seen.size,289)
+console.log('600 preguntas con 289 ilustraciones y 189 juegos de cuatro opciones ilustradas.')
