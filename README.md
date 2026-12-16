@@ -146,3 +146,29 @@ node tests/marcador.mjs
 node tests/ligas.mjs
 node tests/compartido.cjs
 ```
+
+## Avisos y calendario
+
+La campana agrupa los retos, cofres, giros gratis y rachas en riesgo. La hora inicial sugerida es 19:00 del dispositivo. Puedes cambiarla sin activar ninguna notificación. El calendario usa un archivo iCalendar con una repetición diaria y una alarma. Para modificar o quitar una serie ya importada, edítala en Calendario. Se repite aunque hayas jugado.
+
+Los avisos del navegador son opcionales, con un mensaje inicial de confirmación. Requieren permiso, una página segura, soporte de notificaciones y el inicio del juego abierto a la hora seleccionada. El navegador puede suspender pestañas en segundo plano. No hay un servidor de notificaciones push. La hora y la preferencia del dispositivo se guardan en `ecua593.avisos`. El trabajador de servicio `avisos-sw.js` permite abrir la campana desde el aviso y no intercepta las solicitudes de red.
+
+## Vinculación opcional con Facebook
+
+La vinculación local está desactivada hasta registrar una aplicación de Meta con Facebook Login para web. El botón de compartir resultados sigue disponible. El proyecto no almacena claves de acceso de Meta. Estos son los pasos de configuración.
+
+1. Indica el nombre **EcuaTrivia 593** y elige el caso de uso de autenticación con Facebook Login.
+2. Configura la web `https://alexander01andy.github.io/EcuaTrivia593/` y el dominio `alexander01andy.github.io` para el SDK de JavaScript. Activa el inicio de sesión con el SDK y revisa los dominios permitidos.
+3. Revisa la información de [privacidad](https://alexander01andy.github.io/EcuaTrivia593/privacidad.html) y [eliminación](https://alexander01andy.github.io/EcuaTrivia593/privacidad.html#eliminar) antes de usarla en Meta. Configura el correo de contacto y completa las verificaciones que muestre tu panel.
+4. Introduce solo el ID público en `js/facebook-config.js`. Nunca publiques el secreto de la aplicación. Prueba con un usuario de prueba autorizado antes de habilitar el acceso público en Meta.
+5. En el perfil, carga Facebook, pulsa «Continuar con Facebook» y concede el permiso de perfil público. El juego comprueba el identificador de la cuenta y muestra el nombre de pila temporalmente. Solo conserva una huella local de la cuenta en `ecua593.facebook`. Esto no autentica solicitudes al marcador ni sincroniza el progreso entre dispositivos.
+
+Para comprobar la bandeja y el flujo de cuenta, ejecuta estas pruebas.
+
+```sh
+node tests/avisos.mjs
+node tests/avisos.cjs
+node tests/facebook.cjs
+```
+
+La última prueba usa respuestas simuladas del SDK y no sustituye la comprobación con una app registrada.
