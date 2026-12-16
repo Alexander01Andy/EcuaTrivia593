@@ -524,26 +524,99 @@ input:not([type=radio]),select {
 #participation input[type=checkbox] { display: inline-block; vertical-align: middle; width: 20px; height: 20px; margin: 0 6px 0 0; accent-color: var(--gold) }
 
 /* Accesos de la Copa y el reto diario */
-.modes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 20px 0 23px }
-.modes button {
+.modes { display: grid; grid-template-columns: 1.12fr 1fr; gap: 18px; margin: 20px 0 23px }
+.banner {
   position: relative; isolation: isolate; overflow: hidden;
-  padding: 14px 22px; border-radius: 20px;
-  justify-content: flex-start; text-align: left; gap: 16px;
-  border: 1px solid #ffffff59;
-  background: linear-gradient(110deg,#7041d9,#4931a6);
-  box-shadow: inset 0 2px #ffffff38,0 5px #321c78,0 9px 14px #070d2740;
-  font-size: 22px; font-weight: 1000; letter-spacing: -.025em;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  text-align: left; min-width: 0; gap: 8px; padding: 18px 24px;
+  border-radius: 22px; background: #051748; border: 2px solid #4774d6;
+  box-shadow: 0 5px #112c79,0 9px 14px #070d2740;
 }
-.modes button::before {
-  content: ""; position: absolute; z-index: -1; inset: 0;
-  background: repeating-conic-gradient(at 9% 50%, #fff1 0 11deg, transparent 11deg 23deg);
-  mask-image: linear-gradient(90deg,black,transparent 58%);
+.banner::before,.banner::after {
+  content: ""; z-index: -1; position: absolute; inset: 0;
 }
-#cup { background: linear-gradient(110deg,#126dd4,#2042ab); box-shadow: inset 0 2px #ffffff38,0 5px #112c79,0 9px 14px #070d2740 }
-#daily.finished { background: linear-gradient(110deg,#00856d,#086663); box-shadow: inset 0 2px #ffffff38,0 5px #004843 }
-.modes small { display: block; color: #eef4ff; font-weight: 800; font-size: 15px; letter-spacing: 0 }
-.modes .calendar { width: 48px; height: 48px; filter: drop-shadow(0 3px 3px #14055466); transform: rotate(-8deg) }
-.chevron { margin-left: auto; width: 23px; transform: rotate(-90deg) }
+.banner::before { background: url(../assets/campeonatos.webp) 72% top / auto 201% no-repeat }
+.banner::after {
+  background: linear-gradient(90deg, #102272ad, #10227277 40%, transparent 65%);
+  box-shadow: inset 0 2px #ffffff30;
+}
+.banner h2,#daily > strong {
+  font: 1000 clamp(24px,2.4vw,30px)/1.07 var(--display);
+  text-shadow: 0 3px 4px #00053466; letter-spacing: -.035em;
+}
+#cupPeriod { display: flex; border-radius: 12px; background: #030d36b8; padding: 3px; gap: 2px }
+#cupPeriod button {
+  min-height: 31px; border-radius: 9px; font-size: 14px; padding: 3px 12px; color: #c9d9ff;
+}
+#cupPeriod [aria-pressed=true] {
+  background: linear-gradient(#437cf2,#2b54c6); color: white; box-shadow: inset 0 1px #ffffff66;
+}
+#highlights {
+  width: 54%; display: grid; gap: 4px; min-height: 49px; align-content: center;
+  font-size: 16px; font-weight: 900; line-height: 1.2; text-shadow: 0 1px 3px #030627;
+}
+#highlights div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+#highlights b {
+  display: grid; place-items: center; background: linear-gradient(#ffeb82,#ffac16); border: 1px solid #fff9bc;
+  border-radius: 50%; width: 22px; height: 22px; color: #753b00; text-shadow: none; font-size: 14px; font-weight: 1000;
+}
+#highlights [data-rank="2"] { background: linear-gradient(white,#a5b8e4); border-color: #edf4ff; color: #28335c }
+#highlights [data-rank="3"] { background: linear-gradient(#ffd2a8,#c4704d); border-color: #ffe6c1; color: #502211 }
+#highlights strong { margin-left: auto; font-weight: 1000; font-variant-numeric: tabular-nums }
+#highlights [data-rank="1"] ~ strong { color: #ffdf51 }
+#highlights small { color: #b6d2ff; font-size: 12px }
+.bannerAction {
+  font-size: 15px; font-weight: 1000; min-height: 36px; border-radius: 13px;
+  display: inline-flex; align-items: center; padding: 4px 14px; gap: 6px;
+  background: linear-gradient(#457cff,#2252cb); box-shadow: 0 3px #0f2a84,inset 0 2px #ffffff44;
+}
+.bannerAction svg { width: 17px; transform: rotate(-90deg); stroke-width: 3.5 }
+#daily { border-color: #ab7eff; background: #32116d; box-shadow: 0 5px #492488,0 9px 14px #070d2740 }
+#daily::before { background-position: 70% bottom }
+#daily::after { background: linear-gradient(90deg,#2c106aee,#360c7980 43%,transparent 65%) }
+.dailyTime {
+  display: inline-flex; align-items: center; gap: 5px; background: #210859b8;
+  color: #ffe872; font-size: 13px; font-weight: 900; padding: 5px 9px; border-radius: 20px;
+}
+#dailyInfo { font-size: 16px; line-height: 1.2; width: min(52%,210px); margin-bottom: 5px; text-shadow: 0 1px 3px #1f034a }
+#daily .bannerAction { background: linear-gradient(#a163ff,#6f39dc); box-shadow: 0 3px #421497,inset 0 2px #ffffff55 }
+#daily.finished .bannerAction { background: linear-gradient(#04ac87,#008169); box-shadow: 0 3px #06594b,inset 0 2px #ffffff55 }
+@media (max-width:980px) {
+  .banner { padding: 14px 16px; gap: 6px; border-radius: 18px }
+  #highlights { font-size: 14px; width: 56% }
+  #highlights div { gap: 5px }
+  #cupPeriod button { font-size: 13px; padding-inline: 9px }
+  #dailyInfo { font-size: 14px }
+}
+@media (max-width:760px) {
+  .modes { grid-template-columns: 1fr; gap: 15px; margin: 16px 0 19px }
+  .banner { padding: 13px 5%; border-radius: 19px }
+  .podium::before { background-position: 68% top }
+  #daily { min-height: 146px }
+  #daily::before { background-position: right bottom }
+  #daily::after { background: linear-gradient(90deg,#32116d 0%, #32116dcc 35%,transparent 65%) }
+  #highlights { width: min(58%,260px) }
+  #dailyInfo { margin: 0; text-wrap: balance; width: min(58%,205px) }
+  .bannerAction { font-size: 14px; min-height: 34px }
+  .dailyTime { font-size: 12px }
+}
+@media (max-width:520px) {
+  .banner { padding: 12px 4%; gap: 5px }
+  .podium::before { background-position: 69% top }
+  .podium::after { background: linear-gradient(90deg,#071950ee 15%,#0a1e5abf 47%,transparent 70%) }
+  #highlights { width: 57%; min-height: 43px }
+  #highlights b { width: 19px; height: 19px; font-size: 12px }
+  #cupPeriod button { min-height: 29px; font-size: 12px }
+  #daily::before { background-position: 70% bottom }
+  #daily::after { background: linear-gradient(90deg,#2f0d69ea 18%, #360c7999 45%,transparent 68%) }
+  #daily { min-height: 132px }
+}
+@media (max-width:370px) {
+  #highlights { font-size: 13px; width: 61% }
+  #cupPeriod button { padding-inline: 7px }
+  .dailyTime { font-size: 11px }
+  .banner h2,#daily > strong { font-size: 22px }
+}
 .filters,.switch,.scoreline,.social,.social a { display: flex; align-items: center }
 .filters { margin-top: 20px; justify-content: space-between; gap: 12px }
 .switch { padding: 4px; background: #10193f; border-radius: 16px; gap: 4px }
@@ -572,11 +645,6 @@ input:not([type=radio]),select {
 .social a:hover { filter: brightness(1.12) }
 .social a:active { transform: translateY(2px) }
 @media (max-width: 760px) {
-  .modes { gap: 10px; margin: 15px 0 19px }
-  .modes button { padding: 12px; border-radius: 16px; font-size: 17px; gap: 8px; line-height: 1.18 }
-  .modes small { margin-top: 4px; font-size: 12px }
-  .modes .art,.modes .calendar { width: 34px; height: 34px }
-  .chevron { display: none }
   .switch button { padding-inline: 10px; font-size: 14px }
   .scoreline { font-size: 13px }
   .social a { padding: 12px 9px; font-size: 15px; flex: 1 }
@@ -587,14 +655,9 @@ input:not([type=radio]),select {
   .switch button { flex: 1 }
 }
 @media (max-width: 510px) {
-  .modes button { padding: 10px 6px; font-size: clamp(14px,3.8vw,17px); gap: 6px; justify-content: center }
-  .modes small { font-size: 11px; font-weight: 800 }
-  .modes .art,.modes .calendar { width: 29px; height: 29px }
   .tag { font-size: 9px; letter-spacing: .7px }
 }
 @media (max-width: 370px) {
-  .modes button { flex-direction: column; text-align: center }
-  .modes small { font-size: 11px }
   .scoreline { font-size: 12px }
   .social a { padding-inline: 6px; font-size: 14px }
 }

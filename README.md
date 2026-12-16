@@ -18,6 +18,8 @@ Se usan 289 ilustraciones temáticas entre las distintas preguntas. Son interpre
 
 ## Copa Nacional y reto diario
 
+En el inicio, el banner de **Copa Nacional** muestra los tres primeros puestos por puntos, incluidos los empates. Usa **Esta semana** o **Histórico** y toca **Ver clasificación** para abrir la tabla completa del periodo elegido. El banner de **Reto diario** indica cuánto falta para la renovación a medianoche de Ecuador continental y muestra tu primera puntuación del día cuando terminas. Las dos ilustraciones se cargan desde `assets/campeonatos.webp`.
+
 Guarda tu provincia y marca «Participar en la Copa Nacional» en el perfil para representar a Costa, Sierra, Amazonía, Insular o Exterior. Las partidas anteriores a la elección quedan fuera. Toca **Copa Nacional** para consultar los puntos y el porcentaje de aciertos de cada región, tanto históricos como de esta semana. La precisión se calcula sobre todas las preguntas de las partidas terminadas.
 
 | Logro | Puntos |

@@ -9,6 +9,7 @@ const dateLabel = day => new Date(day).toLocaleDateString('es-EC', { day: 'numer
 
 export function tournament(player) {
   let board, period = 'totals', metric = 'points'
+  let highlighted = 'weekly'
   let lastRequest = 0
   let sending = false
   $('participation').hidden = !shared
@@ -23,9 +24,7 @@ export function tournament(player) {
     $('chooseRegion').textContent = shared && !player.contribute
       ? 'Participar por mi región'
       : mine ? 'Tu región · ' + mine : 'Elegir provincia'
-    const weekLeaders = standings(source.weekly, 'points').filter(row => row.leader)
-    $('cupLabel').textContent = !weekLeaders.length ? 'Ver clasificación'
-      : weekLeaders.length > 1 ? 'Empate semanal' : 'Líder semanal · ' + weekLeaders[0].name
+    showHighlights(source)
     const weekly = period === 'weekly'
     const title = weekly ? dateLabel(source.week) + ' – ' + dateLabel(weeklyEnd(source.week)) : 'Histórico'
     $('leader').textContent = title + ' · ' + (!leaders.length ? '¡Suma los primeros puntos!'
@@ -59,6 +58,45 @@ export function tournament(player) {
       winners.map(row => row.name).join(' y ') + ' · ' + number(winners[0].points) + ' pts'
   }
 
+  function showHighlights(source) {
+    const box = $('highlights')
+    const leaders = standings(source[highlighted], 'points').filter(row => row.games > 0)
+    const loading = shared && board === undefined
+    const entries = document.createDocumentFragment()
+    if (loading || !leaders.length) {
+      const message = document.createElement('span')
+      message.textContent = loading ? 'Consultando resultados…' : highlighted === 'weekly'
+        ? '¡Abre el marcador de esta semana!' : '¡Suma los primeros puntos!'
+      entries.append(message)
+    } else {
+      // Si hay empate en el tercer puesto, se muestran todas las regiones empatadas.
+      let rank = 1
+      for (const [i,row] of leaders.entries()) {
+        if (i && row.points !== leaders[i-1].points) rank = i+1
+        if (rank > 3) break
+        const line = document.createElement('div')
+        const medal = document.createElement('b')
+        medal.dataset.rank = rank
+        medal.textContent = rank
+        medal.setAttribute('aria-label','Puesto ' + rank)
+        const points = document.createElement('strong')
+        points.textContent = number(row.points) + ' pts'
+        line.append(medal,row.name,points)
+        entries.append(line)
+      }
+    }
+    if (!board && !loading) {
+      const label = document.createElement('small')
+      label.textContent = shared ? 'Sin conexión · Datos locales' : 'En este dispositivo'
+      entries.append(label)
+    }
+    // No repetir el anuncio del marcador al actualizar sin cambios.
+    const next = Array.from(entries.children)
+    if (box.children.length !== next.length || next.some((entry,i) => !entry.isEqualNode(box.children[i]))) {
+      box.replaceChildren(entries)
+    }
+  }
+
   function weeklyEnd(week) {
     return new Date(Date.parse(week) + 6 * 86400000).toISOString().slice(0, 10)
   }
@@ -83,16 +121,22 @@ export function tournament(player) {
     render()
   }
 
-  for (const key of ['period', 'metric']) {
-    const group = $(key)
-    for (const button of group.children) button.onclick = () => {
-      for (const item of group.children) item.setAttribute('aria-pressed', item === button)
-      if (key === 'period') period = button.dataset.period
-      else metric = button.dataset.metric
-      render()
-    }
+  function setRanking(nextPeriod,nextMetric) {
+    period = nextPeriod
+    metric = nextMetric
+    for (const tab of $('period').children) tab.setAttribute('aria-pressed', tab.dataset.period === period)
+    for (const tab of $('metric').children) tab.setAttribute('aria-pressed', tab.dataset.metric === metric)
+    render()
+  }
+  for (const tab of $('period').children) tab.onclick = () => setRanking(tab.dataset.period,metric)
+  for (const tab of $('metric').children) tab.onclick = () => setRanking(period,tab.dataset.metric)
+  for (const tab of $('cupPeriod').children) tab.onclick = () => {
+    highlighted = tab.dataset.view
+    for (const other of $('cupPeriod').children) other.setAttribute('aria-pressed', other === tab)
+    showHighlights(board ?? player)
   }
   $('cup').onclick = () => {
+    setRanking(highlighted,'points')
     $('regionTitle').focus({ preventScroll: true })
     $('regional').scrollIntoView({ block: 'center' })
     sync()
