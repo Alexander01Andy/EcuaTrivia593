@@ -11,7 +11,7 @@ work=$(mktemp -d "$out/temp-XXXXXX")
 mkdir -p "$work"/{classes,res/drawable-nodpi,base/{dex,manifest,assets/game}}
 cp -R android/res/. "$work/res/"
 cp assets/condor-512.png "$work/res/drawable-nodpi/condor.png"
-cp -R assets css js data index.html privacidad.html avisos-sw.js juego.webmanifest "$work/base/assets/game/"
+cp -R assets css js data index.html privacidad.html soporte.html avisos-sw.js juego.webmanifest "$work/base/assets/game/"
 "$BUILD_TOOLS/aapt2" compile --dir "$work/res" -o "$work/res.zip"
 "$BUILD_TOOLS/aapt2" link --proto-format -I "$ANDROID_JAR" --manifest android/AndroidManifest.xml -o "$work/apk.zip" "$work/res.zip"
 unzip -q "$work/apk.zip" -d "$work/base"

@@ -82,7 +82,7 @@ public final class GameActivity extends Activity {
             Uri uri=req.getUrl();
             if (!req.isForMainFrame()) return true;
             if ("https".equals(uri.getScheme()) && HOST.equals(uri.getAuthority()) &&
-                (PATH.equals(uri.getPath()) || (PATH+"privacidad.html").equals(uri.getPath()))) return false;
+                (PATH.equals(uri.getPath()) || (PATH+"privacidad.html").equals(uri.getPath()) || (PATH+"soporte.html").equals(uri.getPath()))) return false;
             if (uri.toString().startsWith("ecua593://calendar/")) {
                 String time=uri.getLastPathSegment();
                 if (time!=null && time.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) calendar(time);

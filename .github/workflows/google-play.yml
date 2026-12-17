@@ -1,0 +1,73 @@
+name: Probar EcuaTrivia para Google Play
+on:
+  workflow_dispatch:
+  push:
+    branches: [play-store]
+    paths: ['android/**', '.github/workflows/google-play.yml']
+permissions:
+  contents: read
+jobs:
+  emulador:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar herramientas de Android 16
+        run: |
+          set -e
+          curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$RUNNER_TEMP/bundletool.jar"
+          echo "378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  $RUNNER_TEMP/bundletool.jar" | sha256sum -c
+          echo "BUNDLETOOL=$RUNNER_TEMP/bundletool.jar" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/android" >> "$GITHUB_ENV"
+          echo "ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar" >> "$GITHUB_ENV"
+          echo "BUILD_TOOLS=$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'platform-tools' 'system-images;android-36;google_apis;x86_64' > "$RUNNER_TEMP/sdk.log"
+      - name: Validar el AAB y crear APK con certificado desechable
+        run: |
+          bash android/build.sh
+          bash android/test/compilar.sh
+          keytool -genkeypair -alias prueba -dname "CN=Emulador temporal" -keyalg RSA -keysize 2048 -validity 10 -keystore "$OUT/ci.p12" -storepass android -keypass android
+          java -jar "$BUNDLETOOL" build-apks --bundle="$OUT/EcuaTrivia593-sin-firma.aab" --output="$OUT/app.apks" --mode=universal --ks="$OUT/ci.p12" --ks-key-alias=prueba --ks-pass=pass:android --key-pass=pass:android --aapt2="$BUILD_TOOLS/aapt2"
+          unzip -p "$OUT/app.apks" universal.apk > "$OUT/app.apk"
+          "$BUILD_TOOLS/zipalign" -f 4 "$OUT/instrumentacion/prueba.apk" "$OUT/test.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$OUT/ci.p12" --ks-pass pass:android "$OUT/test.apk"
+          "$BUILD_TOOLS/apksigner" verify "$OUT/app.apk"
+      - name: Instalar y jugar en Android 16 sin red
+        run: |
+          set -euo pipefail
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          echo no | avdmanager create avd --force --name juego --package 'system-images;android-36;google_apis;x86_64' --device pixel_6
+          emulator -avd juego -no-window -no-snapshot -no-boot-anim -noaudio -gpu swiftshader_indirect -camera-back none -camera-front none > "$OUT/emulator.log" 2>&1 &
+          trap 'tail -20 "$OUT/emulator.log"; adb logcat -d -s AndroidRuntime:E chromium:E | tail -50; adb emu kill || true' EXIT
+          timeout 300 bash -c 'adb wait-for-device; until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell wm size 1080x1920
+          adb shell wm density 400
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb install "$OUT/app.apk"
+          adb install "$OUT/test.apk"
+          pkg=io.github.alexander01andy.ecuatrivia593
+          mkdir -p capturas
+          adb shell am instrument -w "$pkg.test/.GameTest" | tee "$OUT/resultados.txt"
+          adb pull "/sdcard/Android/data/$pkg/files/." capturas/
+          grep -q ECUATRIVIA_OK "$OUT/resultados.txt"
+          test "$(find capturas -name '*.png' | wc -l)" = 8
+      - name: Guardar capturas del emulador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EcuaTrivia-Android
+          path: capturas/**/*.png
+          retention-days: 7
+          if-no-files-found: warn
