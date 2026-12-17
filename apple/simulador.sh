@@ -15,8 +15,9 @@ if [[ "${1:-}" == build ]]; then exit 0; fi
 fi
 device="$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
-all=[d for key,devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in key for d in devices if d["name"].startswith("iPhone")]
-print(next((d for d in all if "Pro Max" in d["name"]),all[0])["udid"])')"
+all=[d for key,devices in json.load(sys.stdin)["devices"].items() if ".iOS-26-" in key for d in devices if d["name"].startswith("iPhone")]
+assert all, "Se necesita un simulador con iOS 26"
+print(next((d for d in all if "17 Pro Max" in d["name"]),all[0])["udid"])')"
 xcrun simctl bootstatus "$device" -b
 id=io.github.alexander01andy.ecuatrivia593
 # Requiere un simulador sin instalaciones anteriores. Nunca se borra un perfil existente.
