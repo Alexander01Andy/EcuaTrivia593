@@ -60,7 +60,12 @@ public class GameTest extends Instrumentation {
 
     private void capture(String name) throws Exception {
         android.util.Log.i("GameTest",name);
-        SystemClock.sleep(900);
+        CountDownLatch drawn=new CountDownLatch(1);
+        runOnMainSync(()->game.postVisualStateCallback(1,new WebView.VisualStateCallback(){
+            @Override public void onComplete(long id){ drawn.countDown(); }
+        }));
+        if (!drawn.await(20,TimeUnit.SECONDS)) throw new AssertionError("Sin imagen "+name);
+        SystemClock.sleep(2000);
         Bitmap screenshot=getUiAutomation().takeScreenshot();
         File file=new File(getTargetContext().getExternalFilesDir(null),name+".png");
         try(FileOutputStream output=new FileOutputStream(file)){
@@ -79,9 +84,10 @@ public class GameTest extends Instrumentation {
             runOnMainSync(()->game=findWebView(activity.getWindow().getDecorView()));
             waitUntil("g('play') && !g('play').disabled");
             if(js("return JSON.parse(localStorage.ecua593).contribute")) throw new AssertionError("Se requiere perfil sin participación");
+            capture("01-inicio");
             step("click('visual');click('modePlay')");
             waitUntil("document.querySelector('#scene .visible')");
-            capture("01-visual");
+            SystemClock.sleep(500);
             step("click('zoom')");
             waitUntil("document.querySelector('#galleryArt .visible')");
             capture("02-lupa");
@@ -107,10 +113,12 @@ public class GameTest extends Instrumentation {
                 "g('answers').children[0].click();click('next')}return cats.size===7 && !g('result').hidden"+
                 " && JSON.parse(localStorage.ecua593).played===1 && decodeURIComponent(g('invite').href).includes('#pana=')"))
                 throw new AssertionError("Partida, categorías, perfil o duelo");
-            step("click('back');click('profile');document.querySelector('.privacyLink').click()");
-            waitUntil("location.pathname.endsWith('privacidad.html')");
+            step("click('back');click('profile')");
+            waitUntil("g('editor').open && !document.querySelector('.privacyLink').target");
+            step("document.querySelector('.privacyLink').click()");
+            waitUntil("location.pathname.endsWith('privacidad.html') && document.querySelector('a[href=\"soporte.html\"]')");
             step("document.querySelector('a[href=\"soporte.html\"]').click()");
-            waitUntil("location.pathname.endsWith('soporte.html')");
+            waitUntil("location.pathname.endsWith('soporte.html') && document.querySelector('h1')");
             report.putString("resultado","ECUATRIVIA_OK");
             finish(Activity.RESULT_OK,report);
         } catch(Throwable ex){

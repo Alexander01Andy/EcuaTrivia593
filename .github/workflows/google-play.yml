@@ -84,7 +84,7 @@ jobs:
           free -hm
           df -h /home
           adb logcat -T 1 -s AndroidRuntime:E chromium:E ActivityTaskManager:I GameTest:I > "$OUT/game.log" &
-          timeout 180 adb shell am instrument -w "$pkg.test/.GameTest" | tee "$OUT/resultados.txt" || true
+          timeout 210 adb shell am instrument -w "$pkg.test/.GameTest" | tee "$OUT/resultados.txt" || true
           adb pull "/sdcard/Android/data/$pkg/files/." capturas/
           grep -q ECUATRIVIA_OK "$OUT/resultados.txt"
           test "$(find capturas -name '*.png' | wc -l)" = 8

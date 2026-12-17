@@ -62,6 +62,13 @@ public final class GameActivity extends Activity {
     }
 
     private final class LocalGame extends WebViewClient {
+        @Override public void onPageFinished(WebView view, String url) {
+            // En una WebView de una sola ventana, las pestañas nuevas pueden bloquearse.
+            // La navegación pasa siempre por la lista de destinos permitidos.
+            if (url.equals(SITE)) view.evaluateJavascript(
+                "document.querySelectorAll('a[target=_blank]').forEach(a=>a.removeAttribute('target'))", null);
+        }
+
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             Uri uri=req.getUrl();
             String path=uri.getPath();
