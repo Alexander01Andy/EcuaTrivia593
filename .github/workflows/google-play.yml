@@ -41,15 +41,27 @@ jobs:
           "$BUILD_TOOLS/zipalign" -f 4 "$OUT/instrumentacion/prueba.apk" "$OUT/test.apk"
           "$BUILD_TOOLS/apksigner" sign --ks "$OUT/ci.p12" --ks-pass pass:android "$OUT/test.apk"
           "$BUILD_TOOLS/apksigner" verify "$OUT/app.apk"
-      - name: Instalar y jugar en Android 16 sin red
+      - name: Arrancar Android 16
+        timeout-minutes: 6
         run: |
           set -euo pipefail
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name juego --package 'system-images;android-36;google_apis;x86_64' --device pixel_6
-          emulator -avd juego -no-window -no-snapshot -no-boot-anim -noaudio -gpu swiftshader_indirect -camera-back none -camera-front none > "$OUT/emulator.log" 2>&1 &
-          trap 'tail -20 "$OUT/emulator.log"; adb logcat -d -s AndroidRuntime:E chromium:E | tail -50; adb emu kill || true' EXIT
-          timeout 300 bash -c 'adb wait-for-device; until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name juego --package 'system-images;android-36;google_apis;x86_64' --device pixel_6 --path "$OUT/juego.avd"
+          config="$OUT/juego.avd/config.ini"
+          sed -i -E 's/^hw.lcd.height *=.*/hw.lcd.height=1920/;s/^hw.lcd.width *=.*/hw.lcd.width=1080/;s/^hw.lcd.density *=.*/hw.lcd.density=400/' "$config"
+          adb start-server
+          nohup emulator -avd juego -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader -camera-back none -camera-front none < /dev/null > "$OUT/emulator.log" 2>&1 &
+          pid=$!
+          for attempt in {1..70}; do
+            kill -0 "$pid" || { tail -60 "$OUT/emulator.log"; exit 1; }
+            if timeout 5 adb shell getprop sys.boot_completed | grep -q 1; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Instalar juego y prueba sin red
+        timeout-minutes: 2
+        run: |
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
           adb shell wm size 1080x1920
@@ -58,12 +70,23 @@ jobs:
           adb shell svc data disable
           adb install "$OUT/app.apk"
           adb install "$OUT/test.apk"
+      - name: Jugar en WebView y guardar el resultado
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
           pkg=io.github.alexander01andy.ecuatrivia593
           mkdir -p capturas
-          adb shell am instrument -w "$pkg.test/.GameTest" | tee "$OUT/resultados.txt"
+          timeout 160 adb shell am instrument -w "$pkg.test/.GameTest" | tee "$OUT/resultados.txt" || true
           adb pull "/sdcard/Android/data/$pkg/files/." capturas/
           grep -q ECUATRIVIA_OK "$OUT/resultados.txt"
           test "$(find capturas -name '*.png' | wc -l)" = 8
+      - name: Revisar registros y cerrar el emulador
+        if: always()
+        run: |
+          tail -30 "$OUT/emulator.log" || true
+          timeout 12 adb logcat -d -s AndroidRuntime:E chromium:E ActivityTaskManager:I GameTest:I | tail -50 || true
+          if [[ -d capturas && ! -f capturas/08-clasico.png ]]; then timeout 8 adb exec-out screencap -p > capturas/estado.png || true; fi
+          timeout 8 adb emu kill || true
       - name: Guardar capturas del emulador
         if: always()
         uses: actions/upload-artifact@v6

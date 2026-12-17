@@ -59,6 +59,7 @@ public class GameTest extends Instrumentation {
     }
 
     private void capture(String name) throws Exception {
+        android.util.Log.i("GameTest",name);
         SystemClock.sleep(900);
         Bitmap screenshot=getUiAutomation().takeScreenshot();
         File file=new File(getTargetContext().getExternalFilesDir(null),name+".png");
@@ -72,7 +73,9 @@ public class GameTest extends Instrumentation {
         try {
             Intent intent=new Intent(Intent.ACTION_MAIN).setClassName(APP,APP+".GameActivity")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            android.util.Log.i("GameTest","Abriendo la actividad");
             Activity activity=startActivitySync(intent);
+            android.util.Log.i("GameTest","Buscando WebView");
             runOnMainSync(()->game=findWebView(activity.getWindow().getDecorView()));
             waitUntil("g('play') && !g('play').disabled");
             if(js("return JSON.parse(localStorage.ecua593).contribute")) throw new AssertionError("Se requiere perfil sin participación");
