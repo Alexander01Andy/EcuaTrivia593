@@ -85,12 +85,18 @@ async function test(browser,engine){
     await p.fill('#noticeTime',time)
     await p.locator('#noticeTime').blur()
     await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
-    await p.waitForFunction(async()=> (await (await navigator.serviceWorker.ready).getNotifications()).length===1)
-    const body=await p.evaluate(async()=>{
-      const [notification]=await (await navigator.serviceWorker.ready).getNotifications()
-      notification.close()
-      return notification.body
-    })
+    // Espera el resultado de la consulta asíncrona antes de decidir si llegó.
+    let body
+    for (let attempt=0;attempt<50 && !body;attempt++){
+      body=await p.evaluate(async()=>{
+        const list=await (await navigator.serviceWorker.ready).getNotifications()
+        const current=list.find(n=>n.body.includes('reto diario'))
+        if (!current) return null
+        current.close()
+        return current.body
+      })
+      if (!body) await p.waitForTimeout(100)
+    }
     assert.match(body,/reto diario/)
     assert.match(body,/ruleta/)
     await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))

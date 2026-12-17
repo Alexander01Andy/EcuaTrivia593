@@ -1,0 +1,31 @@
+/* La escena se asienta antes de leer la pista. */
+@media (prefers-reduced-motion: no-preference) {
+  #scene .visible::before { animation: focusScene .66s cubic-bezier(.16,.78,.27,1) }
+  #galleryArt > .visible { animation: revealScene .31s ease-out }
+  #answers .visible { animation: revealScene .38s ease-out both }
+  #answers button:nth-child(2) .visible { animation-delay: .045s }
+  #answers button:nth-child(3) .visible { animation-delay: .09s }
+  #answers button:nth-child(4) .visible { animation-delay: .135s }
+  #topic.hit::after { animation: ringHit .86s ease-out }
+  #topic.miss::after { animation: ringMiss .65s ease-out }
+  #answers .right .picture { animation: popAnswer .42s ease-out }
+  #answers .wrong { animation: nudge .3s ease-in-out }
+  #playStyles button:hover .picture::before { transform: scale(1.05) }
+  #playStyles .picture::before { transition: transform .42s }
+}
+.sparks { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.sparks i {
+  position: absolute; height: 11px; width: 6px; border-radius: 2px; top: -15px;
+  background: #ffe66b; box-shadow: 0 0 4px #17234c63;
+  animation: confetti .83s cubic-bezier(.18,.45,.6,1) forwards;
+}
+.sparks i:nth-child(3n) { background: #66dfff }
+.sparks i:nth-child(3n+1) { background: #ff6a8b }
+.sparks i:nth-child(4n) { background: white; border-radius: 50%; width: 8px; height: 8px }
+@keyframes focusScene { from { transform: scale(1.12); filter: saturate(.72) brightness(1.2) } }
+@keyframes revealScene { from { opacity: 0; transform: scale(.93) translateY(5px) } }
+@keyframes popAnswer { 50% { transform: scale(.94); filter: saturate(1.45) brightness(1.14) } }
+@keyframes ringHit { 20% { box-shadow: inset 0 0 0 4px #9affda,inset 0 0 27px 8px #15f79d88 } }
+@keyframes ringMiss { 20% { box-shadow: inset 0 0 0 3px #ff8c99,inset 0 0 17px #e337625c } }
+@keyframes nudge { 20%,60% { transform: translateX(3px) } 40%,80% { transform: translateX(-3px) } }
+@keyframes confetti { to { top: 108%; transform: translateX(var(--tilt)) rotate(330deg) rotateY(425deg); opacity: .22 } }

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const { readFileSync } = require('node:fs')
 const { resolve } = require('node:path')
-const rows = require('../data/preguntas.json')
+const rows = require('../data/preguntas.json').concat(require('../data/ampliacion.js').extras)
 const base = 'https://alexander01andy.github.io/EcuaTrivia593/'
 const endpoint = 'https://example.org/regiones'
 const read = path => readFileSync(resolve(__dirname,'..',path),'utf8')

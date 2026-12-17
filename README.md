@@ -10,6 +10,12 @@ En los modos con reloj cada pregunta dura 20 segundos. Los aciertos otorgan 100 
 
 Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
 
+## Banco y rotación de temas
+
+Hay 758 enunciados. El banco general reúne las 600 filas originales de `data/preguntas.json` y 100 nuevas en `data/ampliacion.js`. Las categorías reciben 14 preguntas nuevas cada una excepto Cultura y Deportes, que reciben 15 cada una. La Tri aporta 23 y Ojo de águila otras 35 en sus modos respectivos.
+
+En el banco original hay 222 pares con explicaciones idénticas. El sorteo agrupa esos pares y otras formulaciones equivalentes identificadas en `js/sorteo.js`. Una ronda nueva elige como máximo una pregunta de cada grupo. El historial local `ecua593.historial` recuerda solo los grupos mostrados, también si se abandona una ronda. Se eligen primero los grupos pendientes de cada categoría y luego los menos recientes. Las modalidades con pocos temas pueden volver a mostrar uno antes que el banco completo. El reto diario depende de la fecha, los duelos reproducen el enlace y la ruta provincial siempre arranca con la capital elegida.
+
 ## Dos formas de jugar desde el inicio
 
 - [**Ojo de águila**](https://alexander01andy.github.io/EcuaTrivia593/#visual) añade 35 preguntas ilustradas en `data/visual.js`. Cada ronda elige diez de las siete categorías. La pista escrita se abre sola si la ilustración falla o tarda más de 2,5 segundos en llegar. Las partidas dan premios y permiten retar a un pana con las mismas imágenes y opciones.
@@ -57,7 +63,7 @@ Al acertar en el segundo intento se conserva la racha y se acredita un solo acie
 
 ## Preguntas ilustradas
 
-Cada una de las 600 preguntas tiene una escena de contexto. Si la imagen específica pudiera revelar la solución, el juego la reserva para después de responder. En 189 preguntas, las cuatro opciones se muestran como tarjetas en una cuadrícula de dos columnas. Toca la lupa para ampliar las ilustraciones. El tiempo sigue corriendo y al agotarse se cierra la ampliación. Toca **Repasar las 10 respuestas** al terminar para revisar aciertos, errores y explicaciones con imágenes.
+Cada una de las 700 preguntas del banco general tiene una escena de contexto. Si la imagen específica pudiera revelar la solución, el juego la reserva para después de responder. En 189 preguntas, las cuatro opciones se muestran como tarjetas en una cuadrícula de dos columnas. Toca la lupa para ampliar las ilustraciones. El tiempo sigue corriendo y al agotarse se cierra la ampliación. Toca **Repasar las 10 respuestas** al terminar para revisar aciertos, errores y explicaciones con imágenes.
 
 Se usan 289 ilustraciones temáticas entre las distintas preguntas. Son interpretaciones artísticas generadas para el juego y pueden compartir motivos. El texto y la explicación del banco original siguen siendo la referencia. Las ocho láminas WebP se cargan según se necesitan y se reutilizan. Si alguna no carga, las opciones siguen disponibles como texto.
 
@@ -114,6 +120,8 @@ Abre [el juego local](http://127.0.0.1:3000/). En otra terminal, con Node.js 22.
 
 ```sh
 node tests/partida.mjs
+node tests/sorteo.mjs
+node tests/efectos.cjs
 node tests/aventuras.mjs
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium webkit
@@ -137,7 +145,7 @@ La rama de publicación es `main`. Al integrar los cambios, GitHub Pages sirve l
 
 ## Música
 
-La nota musical activa o pausa la pieza instrumental original de 38,4 segundos. El altavoz controla los efectos por separado. La música se pausa al ocultar la pestaña. Al volver a entrar, se respeta la preferencia al iniciar una partida.
+La nota musical alterna entre silencio y música de fondo. Al jugar, la melodía del inicio da paso a «Vuelta al Ecuador», una pieza instrumental original de 112 pulsos por minuto con percusión y sonidos sintetizados de cuerda, viento y marimba. El altavoz controla los efectos por separado. La música se pausa al ocultar la pestaña. Al volver a entrar, se respeta la preferencia al iniciar una partida.
 
 ## Marcador compartido opcional
 
@@ -190,3 +198,11 @@ node tests/facebook.cjs
 ```
 
 La última prueba usa respuestas simuladas del SDK y no sustituye la comprobación con una app registrada.
+
+## Android
+
+La aplicación incluye los recursos del juego dentro del paquete y conserva el marcador opcional en línea. La interfaz Android utiliza WebView del sistema, sin puente de JavaScript nativo. Requiere Android 8 o posterior y una versión actualizada de WebView. El APK de prueba y la versión de Google Play deben tener firmas separadas.
+
+Para generar una versión en Linux se necesitan JDK 17 o posterior, Android SDK Platform 36, Build Tools 36, bundletool, zip y unzip. Configura `ANDROID_JAR`, `BUILD_TOOLS` y `BUNDLETOOL` con las rutas de android.jar, la carpeta de herramientas y el archivo bundletool-all.jar. Si defines `ECJ` se usa el compilador de Eclipse en vez de javac. Ejecuta `bash android/build.sh`. El paquete se escribe sin firma en `android/build/` o en `OUT`. La [guía de publicación](android/LEEME.txt) explica cómo firmar una copia en privado. Nunca guardes las claves de subida en GitHub.
+
+La web usa un manifiesto con apertura independiente cuando el navegador admite instalarla. Si cambias el dominio, actualiza primero el origen admitido en el marcador, los enlaces públicos y las rutas de Android. Conserva el origen de GitHub Pages para los usuarios de versiones anteriores.

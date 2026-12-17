@@ -92,6 +92,11 @@ export function alertsFor(player) {
     save()
   }
   $('addCalendar').onclick=()=>{
+    if (navigator.userAgent.includes('EcuaTriviaAndroid/')) {
+      location.href='ecua593://calendar/'+prefs.time
+      message('Guarda el evento y verifica su alerta en el calendario de Android.')
+      return
+    }
     const file=new Blob([reminderFile(prefs.time)],{type:'text/calendar;charset=utf-8'})
     const link=document.createElement('a')
     link.href=URL.createObjectURL(file)

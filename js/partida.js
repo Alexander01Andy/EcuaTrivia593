@@ -1,3 +1,5 @@
+import { extras, extraArt } from '../data/ampliacion.js'
+import { distinct, deal } from './sorteo.js'
 import { restoreProgress } from './premios.js'
 import { picturesFor } from '../data/ilustraciones.js'
 import { readTotals } from './regiones.js'
@@ -24,26 +26,33 @@ export function prepareBank(rows) {
   const pictures = picturesFor(rows)
   const pools = categories.map(() => [])
   const prompts = new Set()
-  for (const [index, [id, question, correct, b, c, d, detail]] of rows.entries()) {
+  const byDetail = new Map()
+  const added = categories.map(()=>0)
+  if (extras.length !== 100) throw new Error('Ampliación incompleta')
+  for (const [index, [id, question, correct, b, c, d, detail]] of [...rows,...extras].entries()) {
     const answers = [correct, b, c, d]
     if (!pools[id] || prompts.has(question) || new Set(answers).size !== 4 ||
         ![question, ...answers, detail].every(value => typeof value === 'string' && value.trim())) {
       throw new Error('Pregunta inválida')
     }
     prompts.add(question)
-    pools[id].push({ id, question, correct, answers, original:answers, code:index, detail, pictures: pictures[index] })
+    const code = index < 600 ? index : index + 200
+    const pair = byDetail.get(detail) ?? code
+    byDetail.set(detail,pair)
+    const art = pictures[index] ?? extraArt(id,added[id]++)
+    pools[id].push({id,question,correct,answers,original:answers,code,pair,detail,pictures:art})
   }
   if (pools.some(pool => pool.length < 2)) throw new Error('Banco incompleto')
   return pools
 }
 
-export function newRound(pools, first, random = Math.random) {
+export function newRound(pools, first, random = Math.random, seen) {
   // Una por categoría y tres adicionales de categorías distintas, sin reemplazo.
   const ids = [...pools.keys()]
-  const draws = pools.map(pool => shuffle(pool, random))
+  const draws = pools.map(pool => distinct(shuffle(pool, random),seen))
   const order = shuffle([...ids, ...shuffle(ids, random).slice(0, 3)], random)
   if (first !== undefined) order.unshift(...order.splice(order.indexOf(first), 1))
-  return order.map(id => draws[id].pop())
+  return deal(draws,order)
 }
 
 // Una semilla por fecha para que todos reciban las mismas preguntas y opciones.

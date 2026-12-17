@@ -1,25 +1,25 @@
+import { distinct, family, deal } from './sorteo.js'
 import { visual } from '../data/visual.js'
 import { football } from '../data/tri.js'
-import { shuffle, newRound } from './partida.js?v=9'
+import { shuffle, newRound } from './partida.js?v=13'
 
 export const modeNames = {visual:'Ojo de águila',study:'Sin apuro',tri:'La Tri',culture:'Modo ñaño',tour:'Recorre Ecuador',duel:'Reta a tu pana'}
-export function themed(bank,kind,province) {
-  if (kind==='visual') return newRound(bank.map((_,id)=>visual.filter(item=>item.id===id)))
-  if (kind==='study') return newRound(bank)
+export function themed(bank,kind,province,seen) {
+  if (kind==='visual') return newRound(bank.map((_,id)=>visual.filter(item=>item.id===id)),undefined,Math.random,seen)
+  if (kind==='study') return newRound(bank,undefined,Math.random,seen)
   if (kind==='tri') {
     const groups = bank.map((_,id)=>football.filter(item=>item.id===id))
-    const pool=shuffle(groups[4])
-    return shuffle([...groups.filter((_,i)=>i!==4).map(group=>shuffle(group)[0]),...pool.slice(0,4)])
+    const pool=distinct(shuffle(groups[4]),seen)
+    return shuffle([...groups.filter((_,i)=>i!==4).map(group=>distinct(shuffle(group),seen).pop()),...pool.slice(-4)])
   }
   if (kind==='culture') {
-    const filtered=bank.map((pool,id)=>shuffle(pool.filter(q=> id===6 ? q.code>=576 :
-      id===2 ? q.code>=225 : id===3 ? q.code>=235 : true)))
-    return shuffle([0,1,2,2,3,3,4,5,6,6].map(id=>filtered[id].pop()))
+    const filtered=bank.map((pool,id)=>distinct(shuffle(pool.filter(q=> id===6 ? q.code>=576 :
+      id===2 ? q.code>=225 : id===3 ? q.code>=235 : true)),seen))
+    return deal(filtered,shuffle([0,1,2,2,3,3,4,5,6,6]))
   }
-  const queue=newRound(bank,1)
   const capital=bank[1].find(item=>item.code===19+province*2)
-  const index=queue.indexOf(capital)
-  if (index>0) queue[index]=queue[0]
+  const pools=bank.map(pool=>pool.filter(q=>family(q)!==family(capital)))
+  const queue=newRound(pools,1,Math.random,seen)
   queue[0]=capital
   return queue
 }

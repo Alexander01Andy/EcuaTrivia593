@@ -12,7 +12,7 @@ const bank=prepareBank(JSON.parse(readFileSync(new URL('../data/preguntas.json',
 assert.deepEqual(Object.keys(paths).sort(),places.slice(0,24).sort())
 assert.equal(football.length,23)
 assert.equal(visual.length,35)
-assert.equal(new Set([...bank.flat(),...football,...visual].map(q=>q.code)).size,658)
+assert.equal(new Set([...bank.flat(),...football,...visual].map(q=>q.code)).size,758)
 assert.deepEqual(bank.map((_,id)=>visual.filter(q=>q.id===id).length),Array(7).fill(5))
 for (const item of visual) {
   assert.equal(new Set(item.answers).size,4)

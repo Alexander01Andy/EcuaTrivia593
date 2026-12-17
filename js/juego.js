@@ -1,9 +1,11 @@
+import { soundboard, celebrate } from './efectos.js'
+import { historyOfGames } from './sorteo.js'
 import { ranks, rankFor, reaction } from './rangos.js?v=9'
 import { lifelines } from './comodines.js?v=12'
 import { facebookProfile } from './facebook.js'
-import { alertsFor } from './avisos.js?v=11'
-import { adventures } from './aventuras.js?v=12'
-import { modeNames, themed } from './modalidades.js?v=12'
+import { alertsFor } from './avisos.js?v=13'
+import { adventures } from './aventuras.js?v=13'
+import { modeNames, themed } from './modalidades.js?v=13'
 import { completeGame } from './premios.js'
 import { leagueProfile } from './ligas.js'
 import { illustration, showPicture, enlarge, review } from './galeria.js?v=12'
@@ -12,14 +14,17 @@ import { calendar, cupPoints } from './copa.js'
 import { record, regionOf, rollWeek } from './regiones.js'
 import { challenge, finishChallenge, roundId } from './reto.js'
 import { shareResult } from './compartir.js?v=12'
-import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=9'
+import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=13'
 
 const $ = id => document.getElementById(id)
 const storageKey = 'ecua593'
 const duration = 20
+const history = historyOfGames()
 const level = () => Math.floor(player.xp / 1000) + 1
 const player = loadProfile()
-let bank, round, clock, audio
+const effects = soundboard(player)
+const playSound = effects.chime
+let bank, round, clock
 
 function loadProfile() {
   try {
@@ -77,30 +82,9 @@ $('music').onclick = () => {
   else theme.pause()
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) theme.pause()
+  if (document.hidden) { theme.pause(); effects.stop() }
   else if (navigator.userActivation?.hasBeenActive) startMusic()
 })
-
-function playSound(...notes) {
-  if (!player.sound || !window.AudioContext) return
-  try {
-    audio ??= new AudioContext()
-    if (audio.state === 'suspended') audio.resume().catch(() => {})
-    notes.forEach((hz, index) => {
-      const t = audio.currentTime + 0.085 * index
-      const wave = audio.createOscillator()
-      const gain = audio.createGain()
-      wave.frequency.value = hz
-      gain.gain.setValueAtTime(0.06, t)
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.23)
-      wave.connect(gain).connect(audio.destination)
-      wave.start(t)
-      wave.stop(t + 0.24)
-    })
-  } catch {
-    // El sonido es opcional en navegadores con audio restringido.
-  }
-}
 
 function avatarPosition(index) {
   return (index % 3) * 50 + '% ' + Math.floor(index / 3) * 50 + '%'
@@ -192,7 +176,8 @@ $('settings').onsubmit = event => {
 $('sound').onclick = () => {
   player.sound = !player.sound
   updateProfile()
-  playSound(660)
+  if (!player.sound) effects.stop()
+  else playSound(660)
 }
 
 function openDialog(id) {
@@ -240,18 +225,22 @@ $('quit').onclick = () => {
 
 function show(id) {
   for (const view of ['home', 'game', 'result']) $(view).hidden = view !== id
+  const track=id==='game' ? 'assets/vuelta.mp3' : 'assets/andes.mp3'
+  if (theme.getAttribute('src')!==track) {
+    theme.src=track
+    startMusic()
+  }
   if (id === 'home') { refreshHome(); notices.checkDuels() }
   window.scrollTo(0, 0)
 }
 
 function start(first, daily = null, kind = '', provinceIndex = null, duel = null) {
-  startMusic()
   const region = player.regionChosen ? regionOf(player.province) : null
   let queue
   if (duel) queue = duel.queue
   else if (daily) queue = dailyRound(bank, daily.day)
   else {
-    const drawn = kind ? themed(bank,kind,provinceIndex) : newRound(bank,first)
+    const drawn = kind ? themed(bank,kind,provinceIndex,history.order()) : newRound(bank,first,Math.random,history.order())
     queue = drawn.map(item => ({...item,original:item.answers,answers:shuffle(item.answers)}))
   }
   const untimed = kind === 'study'
@@ -281,7 +270,12 @@ function liveScore() {
 function renderQuestion() {
   liveScore()
   const item = round.queue[round.index]
+  history.remember(item)
   round.locked = false
+  round.tickSecond = null
+  $('topic').classList.remove('hit','miss')
+  $('topic').querySelector('.sparks')?.remove()
+  if (round.index) effects.page()
   $('counter').textContent = 'Pregunta ' + (round.index + 1) + ' de 10'
   $('category').textContent = categories[item.id]
   artPosition($('illustration'), item.id)
@@ -321,12 +315,16 @@ function renderQuestion() {
 
 $('zoom').onclick = () => {
   $('galleryTime').textContent = round.locked || round.untimed ? '' : $('timer').textContent
+  effects.page()
   enlarge(round.queue[round.index], round.locked)
 }
 
 function tick() {
   const remaining = Math.max(0, round.deadline - performance.now()) / 1000
-  $('timer').textContent = Math.ceil(remaining) + ' s'
+  const second = Math.ceil(remaining)
+  if (second>0 && second<=3 && second!==round.tickSecond) effects.tick(second===1)
+  round.tickSecond=second
+  $('timer').textContent = second + ' s'
   if ($('gallery').open) $('galleryTime').textContent = $('timer').textContent
   $('timebar').value = remaining
   $('game').classList.toggle('urgent', remaining <= 5)
@@ -353,6 +351,7 @@ function answer(button) {
   round.replies.push(value)
   showPicture(item,true)
   const right = value === item.correct
+  celebrate($('topic'),right)
   const oldPoints = cupPoints(round)
   if (right) {
     round.correct++
@@ -360,10 +359,10 @@ function answer(button) {
     round.streak++
     round.bestRun = Math.max(round.bestRun, round.streak)
     if (!round.untimed && !round.retried && now - round.started < 5000) round.fast++
-    playSound(660, 880, 1047)
+    effects.hit(round.streak)
   } else {
     round.streak = 0
-    playSound(330, 220)
+    effects.miss()
   }
   liveScore()
   for (const button of $('answers').children) {
@@ -467,7 +466,7 @@ $('next').onclick = () => {
   shareResult({ correct, points, region, daily, practice, kind:finished.kind })
   show('result')
   $('summary').focus({ preventScroll: true })
-  playSound(523, 659, 784, 1047)
+  effects.finish(correct)
 }
 
 categories.forEach((name, index) => {
