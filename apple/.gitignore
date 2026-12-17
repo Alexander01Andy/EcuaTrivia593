@@ -1,0 +1,10 @@
+web/
+*.ipa
+*.p12
+*.mobileprovision
+*.p8
+*.xcarchive/
+*.xcuserstate
+.DS_Store
+.env*
+capturas/

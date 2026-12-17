@@ -5,3 +5,9 @@ android/build/
 *.keystore
 *.aab
 *.apk
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+*.ipa
+*.xcarchive/

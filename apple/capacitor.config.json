@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.alexander01andy.ecuatrivia593",
+  "appName": "EcuaTrivia 593",
+  "webDir": "web",
+  "backgroundColor": "#101639",
+  "ios": { "contentInset": "never", "scrollEnabled": true, "preferredContentMode": "mobile" }
+}
