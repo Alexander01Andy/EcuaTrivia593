@@ -217,3 +217,7 @@ La aplicación incluye los recursos del juego dentro del paquete y conserva el m
 Para generar una versión en Linux se necesitan JDK 17 o posterior, Android SDK Platform 36, Build Tools 36, bundletool, zip y unzip. Configura `ANDROID_JAR`, `BUILD_TOOLS` y `BUNDLETOOL` con las rutas de android.jar, la carpeta de herramientas y el archivo bundletool-all.jar. Si defines `ECJ` se usa el compilador de Eclipse en vez de javac. Ejecuta `bash android/build.sh`. El paquete se escribe sin firma en `android/build/` o en `OUT`. La [guía de publicación](android/LEEME.txt) explica cómo firmar una copia en privado. Nunca guardes las claves de subida en GitHub.
 
 La web usa un manifiesto con apertura independiente cuando el navegador admite instalarla. Si cambias el dominio, actualiza primero el origen admitido en el marcador, los enlaces públicos y las rutas de Android. Conserva el origen de GitHub Pages para los usuarios de versiones anteriores.
+
+## iPhone y App Store
+
+El proyecto de iPhone se encuentra en [apple/](apple/README.md). La prueba de Xcode incluye el banco de preguntas local, una ronda en el simulador y capturas. No requiere certificados. La distribución y la firma se gestionan por separado. La [ficha propuesta](tienda/App-Store.txt), el [soporte](https://alexander01andy.github.io/EcuaTrivia593/soporte.html) y la [política de privacidad](https://alexander01andy.github.io/EcuaTrivia593/privacidad.html) acompañan a la versión de iPhone.

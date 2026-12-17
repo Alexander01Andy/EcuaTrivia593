@@ -1,0 +1,49 @@
+ECUATRIVIA 593 · FICHA PROPUESTA PARA APP STORE CONNECT
+
+Nombre
+EcuaTrivia 593
+
+Subtítulo
+Trivia y duelos sobre Ecuador
+
+Idioma principal
+Español (México), con vocabulario de Ecuador
+
+Categoría
+Juegos · Preguntas y respuestas
+
+Palabras clave
+ecuador,provincias,quiz,cultura,geografía,historia,comida,fútbol,retos,amigos,galápagos
+
+Texto promocional
+Elige tu provincia o el Exterior, gira la ruleta y reta a tus panas. ¿Lograrás la medalla de oro esta semana?
+
+Descripción
+¿Reconocerías un plato típico por una imagen? ¿Cuántas provincias puedes recorrer sin fallar? Descubre cuánto sabes de Ecuador con 758 preguntas de historia, geografía, cultura, gastronomía, deportes, naturaleza y cultura popular.
+
+Cada partida clásica combina diez preguntas de las siete categorías. Si te atascas, elimina dos opciones, pide más tiempo o prueba un segundo intento.
+
+• Ojo de águila. Amplía la imagen y descubre la respuesta.
+• El último en pie. Empieza con tres vidas y supera tu récord contra el reloj.
+• Ruleta del Ecuador. Gana el doble de monedas en la categoría elegida al azar.
+• Batalla de provincias. Representa a tu provincia o al Exterior y colecciona medallas semanales.
+• Sin apuro. Practica sin reloj y repasa las explicaciones.
+
+Comparte un duelo por enlace para que un pana intente superar tu puntuación con las mismas preguntas. Elige un avatar, desbloquea premios con monedas del juego y vuelve por un nuevo reto cada día.
+
+Juega sin cuenta y sin conexión. Las clasificaciones y los avisos compartidos requieren internet. El progreso se guarda en este dispositivo. Las monedas son virtuales y no tienen valor en efectivo.
+
+URL de soporte
+https://alexander01andy.github.io/EcuaTrivia593/soporte.html
+
+Política de privacidad
+https://alexander01andy.github.io/EcuaTrivia593/privacidad.html
+
+Sitio del juego
+https://alexander01andy.github.io/EcuaTrivia593/
+
+Notas para el equipo de revisión
+La app se abre directamente en el juego. No se requiere cuenta ni compra. El contenido jugable está incluido en el paquete. Toca ¡Jugar ahora! para una ronda o entra en Ojo de águila para preguntas ilustradas. En el perfil se configuran el equipo, la vibración y la participación opcional en marcadores. En la campana se puede activar y cancelar un recordatorio local. Los enlaces de duelo abren la versión web gratuita. El marcador es recreativo y no otorga premios reales. No hay anuncios ni compras integradas.
+
+Campos a completar en privado antes de enviar
+Titular y año de los derechos, contacto de revisión (nombre, correo y teléfono), clasificación por edad, territorios, precio, declaración de privacidad, cumplimiento de exportación y derechos sobre los recursos. Confirmar la disponibilidad del nombre y del identificador. No publicar estos campos personales en GitHub.
