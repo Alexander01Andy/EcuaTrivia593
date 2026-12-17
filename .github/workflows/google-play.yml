@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [play-store]
-    paths: ['android/**', '.github/workflows/google-play.yml']
+    paths: ['android/**', 'tienda/google-play/**', '.github/workflows/google-play.yml']
 permissions:
   contents: read
 jobs:
@@ -55,7 +55,7 @@ jobs:
           printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-36\n' "$OUT/juego.avd" > "$ANDROID_AVD_HOME/juego.ini"
           emulator -list-avds | grep -Fx juego
           adb start-server
-          nohup emulator -avd juego -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader -camera-back none -camera-front none < /dev/null > "$OUT/emulator.log" 2>&1 &
+          nohup emulator -avd juego -no-window -no-snapshot -no-boot-anim -no-audio -memory 2048 -cores 2 -gpu swiftshader_indirect -feature -Vulkan -camera-back none -camera-front none < /dev/null > "$OUT/emulator.log" 2>&1 &
           pid=$!
           for attempt in {1..70}; do
             kill -0 "$pid" || { tail -60 "$OUT/emulator.log"; exit 1; }
@@ -68,8 +68,9 @@ jobs:
         run: |
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
-          adb shell wm size 1080x1920
-          adb shell wm density 400
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
           adb shell svc wifi disable
           adb shell svc data disable
           adb install "$OUT/app.apk"
@@ -80,14 +81,20 @@ jobs:
           set -euo pipefail
           pkg=io.github.alexander01andy.ecuatrivia593
           mkdir -p capturas
-          timeout 160 adb shell am instrument -w "$pkg.test/.GameTest" | tee "$OUT/resultados.txt" || true
+          free -hm
+          df -h /home
+          adb logcat -T 1 -s AndroidRuntime:E chromium:E ActivityTaskManager:I GameTest:I > "$OUT/game.log" &
+          timeout 180 adb shell am instrument -w "$pkg.test/.GameTest" | tee "$OUT/resultados.txt" || true
           adb pull "/sdcard/Android/data/$pkg/files/." capturas/
           grep -q ECUATRIVIA_OK "$OUT/resultados.txt"
           test "$(find capturas -name '*.png' | wc -l)" = 8
       - name: Revisar registros y cerrar el emulador
         if: always()
         run: |
-          tail -30 "$OUT/emulator.log" || true
+          free -hm
+          sudo dmesg | grep -iE 'out of memory|oom-kill|killed process|qemu.*fault' | tail -10 || true
+          tail -20 "$OUT/emulator.log" || true
+          tail -45 "$OUT/game.log" || true
           timeout 12 adb logcat -d -s AndroidRuntime:E chromium:E ActivityTaskManager:I GameTest:I | tail -50 || true
           if [[ -d capturas && ! -f capturas/08-clasico.png ]]; then timeout 8 adb exec-out screencap -p > capturas/estado.png || true; fi
           timeout 8 adb emu kill || true
@@ -99,3 +106,12 @@ jobs:
           path: capturas/**/*.png
           retention-days: 7
           if-no-files-found: warn
+      - name: Preparar la descarga para Windows
+        run: python3 android/paquete.py "$OUT" capturas descarga
+      - name: Guardar el AAB sin firma y la ficha de Google Play
+        uses: actions/upload-artifact@v6
+        with:
+          name: EcuaTrivia593-Google-Play
+          path: descarga/
+          retention-days: 7
+          if-no-files-found: error

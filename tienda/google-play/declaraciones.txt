@@ -1,0 +1,23 @@
+ECUATRIVIA 593 · REVISIÓN DE PLAY CONSOLE
+
+Esta hoja describe la versión 1.2.1. El titular debe confirmar las respuestas antes de declararlas en Play Console.
+
+Acceso y uso
+Se puede jugar sin cuenta ni contraseña. El alias, la provincia y el avatar se editan al tocar el perfil. El inicio de sesión con Facebook está desactivado. No hay anuncios, compras ni apuestas de dinero. Las monedas y premios solo sirven dentro del juego. Describe la ruleta de recompensas cuando el cuestionario pregunte por mecanismos aleatorios. Comprueba la clasificación por edades y el público al que realmente se dirige la ficha. Revisa las políticas de familias si seleccionas menores.
+
+Información almacenada en el dispositivo
+Alias, avatar, perfil, nivel, experiencia, medallas, monedas, historial, rachas y preferencias. Se pierde al borrar datos o desinstalar. No se promete guardado en la nube. La única autorización declarada en el manifiesto Android es INTERNET. El calendario se abre para que la persona decida si guarda un evento.
+
+Datos que salen del dispositivo
+El inicio consulta por HTTPS el marcador. Revisa los registros técnicos que conserva el proveedor y el tratamiento de la dirección IP. La Copa es opcional. Si se activa, salen región, aciertos, rapidez, racha, fecha del reto cuando corresponde y un identificador aleatorio de la ronda. Las ligas añaden provincia o país elegido y un código persistente de jugador. Se publican puntos por equipo y códigos de los primeros lugares. Los resultados agregados se conservan sin fecha de caducidad. Los avisos aceptados en un duelo usan códigos, tiempos, aciertos y resultados con vigencia de siete días.
+
+Revisa las categorías de actividad en la aplicación, identificadores y datos geográficos declarados por la persona. No se usan sensores de ubicación. Verifica los fines de funcionalidad, el carácter opcional y las obligaciones de uso compartido del proveedor del marcador. No elijas «no se recogen datos» solo por no pedir cuentas. Desactivar la participación no borra los resultados históricos.
+
+Compartir
+La persona decide si abre WhatsApp o Facebook con su resultado, invitación u opinión. El comentario se descarta al cerrar su ventana. No hay un muro público de mensajes dentro del juego.
+
+Antes de presentar la ficha
+Confirma correo y titular reales, datos de contacto de privacidad, soporte, derechos de música e imágenes y licencias incluidas. Verifica los datos de red del proveedor frente a sus condiciones. La revisión de Google determina la aceptación de estas declaraciones.
+https://support.google.com/googleplay/android-developer/answer/10787469?hl=es
+https://alexander01andy.github.io/EcuaTrivia593/privacidad.html
+https://alexander01andy.github.io/EcuaTrivia593/soporte.html

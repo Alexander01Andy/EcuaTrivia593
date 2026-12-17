@@ -1,0 +1,18 @@
+ECUATRIVIA 593 · PRUEBA CERRADA
+
+Invitación que puedes adaptar cuando Google genere el enlace de participación
+
+¡Hola! Estoy probando EcuaTrivia 593, un juego de preguntas sobre Ecuador. ¿Me ayudas a probarlo en tu Android? Si aceptas, abre el enlace de participación con tu cuenta de Google, únete a la prueba, instala el juego desde Google Play y mantente inscrito durante al menos 14 días seguidos. Prueba varias modalidades y cuéntame qué te gustó y qué cambiarías. Gracias por ayudarme a mejorarlo.
+
+Añade el enlace de participación que proporciona Play Console. El enlace de GitHub Pages y un APK enviado directamente no inscriben a nadie. Los participantes deben pertenecer a la lista o al grupo de la prueba.
+
+Sugerencias para la persona que prueba el juego
+1. Elige un avatar y una provincia, termina una partida y vuelve a abrir la app. ¿Sigue ahí tu progreso?
+2. Prueba los tres comodines y el reloj. ¿Se entienden los botones?
+3. Abre Ojo de águila y usa la lupa. Prueba la ruleta y las tres vidas.
+4. Activa y desactiva música y efectos. Juega una partida en modo avión.
+5. Con internet, prueba la clasificación y un duelo con alguien que acepte participar. Compartir puntos es opcional.
+6. Si falla algo, indica el modelo de teléfono, la versión de Android y los pasos para reproducirlo. No incluyas información personal.
+
+Registro para el titular
+Anota por fecha la versión, el problema, cuántas personas lo observaron, la corrección y el resultado de repetir la prueba. Usa las cifras reales de Play Console al solicitar producción. No publiques los correos de los participantes.
