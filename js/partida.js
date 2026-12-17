@@ -67,11 +67,13 @@ export function dailyRound(pools, day) {
 }
 
 export function readProfile(data) {
+  const unlocked = [...new Set((Array.isArray(data?.unlocked)?data.unlocked:[]).filter(n=>[9,10,11].includes(n)))]
   const count = (value, fallback = 0) => Number.isSafeInteger(value) && value >= 0 ? value : fallback
   return {
     alias: typeof data?.alias === 'string' ? data.alias.trim().slice(0, 24) : '',
     province: places.includes(data?.province) ? data.province : 'Guayas',
-    avatar: Math.min(count(data?.avatar), 8),
+    unlocked,
+    avatar: unlocked.includes(data?.avatar) ? data.avatar : Math.min(count(data?.avatar), 8),
     xp: count(data?.xp),
     coins: count(data?.coins, 50),
     best: Math.min(count(data?.best), 10),
@@ -79,7 +81,7 @@ export function readProfile(data) {
     sound: data?.sound !== false,
     music: data?.music === true,
     adventure: restoreProgress(data?.adventure),
-    voice: data?.voice === true,
+    survivalBest: count(data?.survivalBest),
     leagues: data?.leagues === true,
     country: typeof data?.country === 'string' ? data.country : '',
     pana: /^[a-f0-9]{10}$/.test(data?.pana) ? data.pana : '',

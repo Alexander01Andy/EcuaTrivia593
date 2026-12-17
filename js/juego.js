@@ -1,20 +1,21 @@
-import { soundboard, celebrate } from './efectos.js'
+import { challengeBar, survivalTime } from './desafios.js'
+import { soundboard, celebrate } from './efectos.js?v=14'
 import { historyOfGames } from './sorteo.js'
-import { ranks, rankFor, reaction } from './rangos.js?v=9'
+import { ranks, rankFor, reaction } from './rangos.js?v=14'
 import { lifelines } from './comodines.js?v=12'
 import { facebookProfile } from './facebook.js'
 import { alertsFor } from './avisos.js?v=13'
-import { adventures } from './aventuras.js?v=13'
-import { modeNames, themed } from './modalidades.js?v=13'
+import { adventures } from './aventuras.js?v=14'
+import { modeNames, themed } from './modalidades.js?v=14'
 import { completeGame } from './premios.js'
-import { leagueProfile } from './ligas.js'
+import { leagueProfile } from './ligas.js?v=14'
 import { illustration, showPicture, enlarge, review } from './galeria.js?v=12'
 import { tournament, number, shared } from './torneo.js?v=6'
 import { calendar, cupPoints } from './copa.js'
 import { record, regionOf, rollWeek } from './regiones.js'
 import { challenge, finishChallenge, roundId } from './reto.js'
-import { shareResult } from './compartir.js?v=12'
-import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=13'
+import { shareResult } from './compartir.js?v=14'
+import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=14'
 
 const $ = id => document.getElementById(id)
 const storageKey = 'ecua593'
@@ -43,7 +44,7 @@ function updateProfile() {
   }
   $('alias').textContent = player.alias || 'Explorador593'
   $('province').textContent = player.province
-  $('portrait').style.backgroundPosition = avatarPosition(player.avatar)
+  drawAvatar($('portrait'),player.avatar)
   $('coins').textContent = player.coins
   $('wallet').setAttribute('aria-label', player.coins + ' monedas. Ver recompensas')
   $('sound').setAttribute('aria-pressed', player.sound)
@@ -58,6 +59,7 @@ function updateProfile() {
   $('progress').value = player.xp % 1000
   $('best').textContent = player.best + '/10'
   $('played').textContent = player.played
+  $('personalBest').textContent = player.survivalBest ? 'Récord · ' + player.survivalBest + ' aciertos' : 'Tres vidas'
 }
 
 const theme = $('theme')
@@ -90,6 +92,11 @@ function avatarPosition(index) {
   return (index % 3) * 50 + '% ' + Math.floor(index / 3) * 50 + '%'
 }
 
+function drawAvatar(node,index) {
+  node.dataset.face=String(index)
+  node.style.backgroundPosition=index<9 ? avatarPosition(index) : ''
+}
+
 function artPosition(element, index) {
   element.style.backgroundPosition = (index % 4) * 100 / 3 + '% ' + Math.floor(index / 4) * 100 + '%'
 }
@@ -100,20 +107,6 @@ facebookProfile()
 const notices = alertsFor(player)
 const adventure = adventures({player,updateProfile,start,playSound})
 for (const name of ['wheelDialog','chests']) $(name).addEventListener('close',notices.render)
-const speech = window.speechSynthesis
-$('voiceInfo').hidden = !(speech && window.SpeechSynthesisUtterance)
-function say(phrase) {
-  if (!player.voice || !speech) return
-  try {
-    const voices = speech.getVoices().filter(v => /^es[-_]/i.test(v.lang))
-    const line = new SpeechSynthesisUtterance(phrase)
-    const voice = voices.find(v => /^es[-_]EC$/i.test(v.lang)) || voices.find(v => v.localService) || voices[0]
-    line.lang = voice?.lang || 'es-EC'
-    if (voice) line.voice = voice
-    speech.cancel()
-    speech.speak(line)
-  } catch { /* La partida continúa aunque el navegador bloquee la voz. */ }
-}
 const aids = lifelines({current: () => round, player, updateProfile, tick, playSound, shuffle})
 $('aidHelp').onclick = () => openDialog('aidInfo')
 
@@ -136,7 +129,16 @@ function previewRegion() {
 $('location').onchange = previewRegion
 places.forEach(place => $('location').add(new Option(place, place)))
 const avatars = ['Explorador', 'Andina', 'Cóndor', 'Futbolista', 'Jugadora', 'Alpaca', 'Iguana', 'Oso de anteojos', 'Tucán']
-avatars.forEach((name, index) => {
+const exclusive=['Jaguar','Delfín rosado','Cóndor 593']
+const price=index=>index<9 || player.unlocked.includes(index) ? 0 : [75,100,150][index-9]
+function avatarQuote() {
+  const index=Number($('settings').elements.avatar.value)
+  const amount=price(index)
+  $('costNote').textContent=amount ? (player.coins<amount?'Te faltan '+(amount-player.coins)+' monedas. Elige otro avatar.':
+    'Al guardar usarás '+amount+' de tus '+player.coins+' monedas del juego.'):'Saldo · '+player.coins+' monedas del juego'
+  $('settings').querySelector('.gold').disabled=player.coins<amount
+}
+;[...avatars,...exclusive].forEach((name, index) => {
   const radio = document.createElement('input')
   radio.type = 'radio'
   radio.name = 'avatar'
@@ -145,30 +147,44 @@ avatars.forEach((name, index) => {
   const option = document.createElement('label')
   const face = document.createElement('span')
   face.className = 'avatar'
-  face.style.backgroundPosition = avatarPosition(index)
+  drawAvatar(face,index)
+  radio.onchange=avatarQuote
   option.append(radio, face)
-  $('avatars').append(option)
+  if (index>=9) {
+    const tag=document.createElement('small')
+    option.append(name,tag)
+    $('exclusive').append(option)
+  } else $('avatars').append(option)
 })
 
 $('chooseRegion').onclick = $('profile').onclick = () => {
   $('nickname').value = player.alias
   $('location').value = player.province
   $('contribute').checked = player.contribute
-  $('voice').checked = player.voice
   league.open()
   previewRegion()
-  $('avatars').querySelectorAll('input')[player.avatar].checked = true
+  $('settings').querySelectorAll('input[name=avatar]')[player.avatar].checked = true
+  $('collection').open=player.avatar>=9
+  for (const [i,tag] of $('exclusive').querySelectorAll('small').entries()) tag.textContent=price(i+9)?price(i+9)+' monedas':'Tuyo'
+  avatarQuote()
   $('editor').showModal()
 }
 $('settings').onsubmit = event => {
   event.preventDefault()
+  const index=Number(new FormData(event.target).get('avatar'))
+  const cost=price(index)
+  if (cost>player.coins) return
+  if (cost) {
+    player.coins-=cost
+    player.unlocked.push(index)
+  }
   player.alias = $('nickname').value.trim()
   player.province = $('location').value
   player.regionChosen = true
   player.contribute = Boolean(shared && $('contribute').checked)
   league.save()
   cup.render()
-  player.avatar = Number(new FormData(event.target).get('avatar'))
+  player.avatar = index
   updateProfile()
   $('editor').close()
   playSound(660, 880)
@@ -234,19 +250,30 @@ function show(id) {
   window.scrollTo(0, 0)
 }
 
+function drawTen(first) {
+  return newRound(bank,first,Math.random,history.order())
+}
+
+function shuffleOptions(items) {
+  return items.map(item=>({...item,original:item.answers,answers:shuffle(item.answers)}))
+}
+
 function start(first, daily = null, kind = '', provinceIndex = null, duel = null) {
   const region = player.regionChosen ? regionOf(player.province) : null
   let queue
   if (duel) queue = duel.queue
   else if (daily) queue = dailyRound(bank, daily.day)
   else {
-    const drawn = kind ? themed(bank,kind,provinceIndex,history.order()) : newRound(bank,first,Math.random,history.order())
-    queue = drawn.map(item => ({...item,original:item.answers,answers:shuffle(item.answers)}))
+    const drawn = !kind || kind==='survival' || kind==='roulette' ? drawTen(first) :
+      themed(bank,kind,provinceIndex,history.order())
+    queue = shuffleOptions(drawn)
   }
   const untimed = kind === 'study'
+  const survival = kind === 'survival'
   round = {
+    survival, lives:3, doubleCategory:kind==='roulette'?first:null, bonusCoins:0,
     untimed, queue, kind, provinceIndex, target:duel?.target, ticket:duel?.ticket,
-    duration, timeUsed: false, replies: [], region, daily, practice: Boolean(untimed || duel || daily?.complete), id: daily?.id ?? roundId(),
+    duration, timeUsed: false, replies: [], region, daily, practice: Boolean(survival || untimed || duel || daily?.complete), id: daily?.id ?? roundId(),
     index: 0, correct: 0, mistakes: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
   }
   $('mode').textContent = modeNames[kind] || (round.practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional')
@@ -262,12 +289,18 @@ function start(first, daily = null, kind = '', provinceIndex = null, duel = null
   renderQuestion()
 }
 
+function scoreOf(game) {
+  return game.survival ? game.correct * 100 : cupPoints(game)
+}
+
 function liveScore() {
+  challengeBar(round)
   $('run').textContent = 'Racha · ' + round.streak
-  $('livePoints').textContent = number(cupPoints(round)) + ' pts'
+  $('livePoints').textContent = number(scoreOf(round)) + ' pts'
 }
 
 function renderQuestion() {
+  if (round.survival) round.duration = survivalTime(round.index)
   liveScore()
   const item = round.queue[round.index]
   history.remember(item)
@@ -276,7 +309,7 @@ function renderQuestion() {
   $('topic').classList.remove('hit','miss')
   $('topic').querySelector('.sparks')?.remove()
   if (round.index) effects.page()
-  $('counter').textContent = 'Pregunta ' + (round.index + 1) + ' de 10'
+  $('counter').textContent = 'Pregunta ' + (round.index + 1) + (round.survival?'':' de 10')
   $('category').textContent = categories[item.id]
   artPosition($('illustration'), item.id)
   $('game').classList.toggle('observing',Boolean(item.clue))
@@ -309,7 +342,7 @@ function renderQuestion() {
     return
   }
   round.started = performance.now()
-  round.deadline = round.started + duration * 1000
+  round.deadline = round.started + round.duration * 1000
   runClock()
 }
 
@@ -352,15 +385,17 @@ function answer(button) {
   showPicture(item,true)
   const right = value === item.correct
   celebrate($('topic'),right)
-  const oldPoints = cupPoints(round)
+  const oldPoints = scoreOf(round)
   if (right) {
     round.correct++
+    if (item.id === round.doubleCategory) round.bonusCoins += 5
     round.xp += 100 + Math.min(seconds,duration) * 5
     round.streak++
     round.bestRun = Math.max(round.bestRun, round.streak)
     if (!round.untimed && !round.retried && now - round.started < 5000) round.fast++
     effects.hit(round.streak)
   } else {
+    if (round.survival) round.lives--
     round.streak = 0
     effects.miss()
   }
@@ -377,7 +412,7 @@ function answer(button) {
   const title = document.createElement('b')
   const phrase = right ? reaction(true,round.correct)
     : value === null ? 'Se acabó el tiempo' : reaction(false,++round.mistakes)
-  const bonus = right ? ' +' + (cupPoints(round) - oldPoints) + ' pts' : ''
+  const bonus = right ? ' +' + (scoreOf(round) - oldPoints) + ' pts' : ''
   if (phrase === '¡Eres un duro, mi pana!') {
     title.className = 'celebration'
     const logo = document.createElement('span')
@@ -395,9 +430,19 @@ function answer(button) {
   } else {
     title.textContent = phrase + bonus
   }
-  say(phrase)
-  $('feedback').append(title, document.createTextNode(item.detail))
-  $('next').textContent = round.index === 9 ? 'Ver resultados' : 'Siguiente'
+  if (!right || phrase !== '¡Eres un duro, mi pana!') title.className = right ? 'cheerRight' : 'cheerMiss'
+  if (right && round.streak % 5 === 0) {
+    const badge = document.createElement('span')
+    badge.className = 'streakPrize'
+    badge.textContent = '¡' + round.streak + ' seguidas, mi pana!'
+    $('feedback').append(badge)
+  }
+  const explanation=document.createElement('span')
+  explanation.className='explanation'
+  explanation.textContent=item.detail
+  $('feedback').append(title,explanation)
+  const last = round.survival ? !round.lives : round.index === 9
+  $('next').textContent = last ? 'Ver resultados' : 'Siguiente'
   $('next').hidden = false
   $('next').focus({ preventScroll: true })
   $('next').scrollIntoView({ block: 'nearest' })
@@ -405,17 +450,22 @@ function answer(button) {
 
 $('next').onclick = () => {
   if (!round?.locked) return
-  if (++round.index < 10) return renderQuestion()
+  round.index++
+  if (round.survival && round.lives && round.index === round.queue.length) {
+    round.queue.push(...shuffleOptions(drawTen()))
+  }
+  if (round.survival ? round.lives>0 : round.index<10) return renderQuestion()
   const finished = round
   const { correct, xp, region, fast, bestRun, id, daily } = finished
-  const points = cupPoints(finished)
+  const coins = correct * 5 + finished.bonusCoins
+  const points = scoreOf(finished)
   const practice = finished.practice || (daily && !finishChallenge(daily, points))
   round = null
   const before = level()
   let stamped = false
   if (!practice) {
     player.xp += xp
-    player.coins += correct * 5
+    player.coins += coins
     player.points += points
     player.best = Math.max(player.best, correct)
     player.played++
@@ -428,6 +478,13 @@ $('next').onclick = () => {
   }
   if (finished.kind === 'duel') {
     $('regionResult').textContent = 'Tú · ' + points + ' pts   /   Tu pana · ' + finished.target + ' pts'
+  } else if (finished.survival) {
+    const record = correct > player.survivalBest
+    if (record) {
+      player.survivalBest = correct
+      updateProfile()
+    }
+    $('regionResult').textContent = (record?'¡Nuevo récord! ':'Récord personal · ') + player.survivalBest + ' aciertos. Esta modalidad no suma a la Copa.'
   } else if (finished.untimed) {
     $('regionResult').textContent = 'Práctica sin reloj ni premios. Repasa las preguntas a tu ritmo.'
   } else if (practice) {
@@ -454,15 +511,26 @@ $('next').onclick = () => {
   $('breakdown').textContent = bonuses.join(' · ')
   $('earned').parentElement.hidden = Boolean(practice)
   $('earned').textContent = '+' + xp + ' XP'
-  $('reward').textContent = '+' + correct * 5 + ' monedas'
+  $('reward').textContent = '+' + coins + ' monedas'
+  if (finished.kind==='roulette') $('breakdown').textContent += ' · +' + finished.bonusCoins + ' monedas de la ruleta'
+  if (finished.survival) {
+    $('summary').textContent = '¡Hasta la ronda ' + Math.ceil(finished.index/10) + '!'
+    $('score').textContent = correct+' aciertos en '+finished.index+' preguntas'
+    $('finalPoints').textContent = number(points)+' puntos personales de supervivencia'
+    $('breakdown').textContent = 'Mejor racha · '+bestRun+' seguidas'
+  }
   $('newLevel').textContent = (level() > before ? '¡Subiste al nivel ' + level() + '!' : 'Nivel ' + level()) +
     ' · ' + number(player.points) + ' pts personales'
   const rank = rankFor(level())
   $('resultRank').textContent = (rank !== rankFor(before) ? '¡Nuevo rango! ' : '') + rank.title
-  $('replay').lastChild.textContent = finished.untimed ? 'Seguir practicando' : daily || practice ? 'Partida normal' : 'Volver a jugar'
-  $('replay').onclick = () => start(undefined,null,practice && !finished.untimed ? '' : finished.kind,finished.provinceIndex)
+  $('replay').lastChild.textContent = finished.survival ? 'Intentar de nuevo' : finished.kind==='roulette' ? 'Volver a girar' : finished.untimed ? 'Seguir practicando' : daily || practice ? 'Partida normal' : 'Volver a jugar'
+  $('replay').onclick = () => {
+    if (finished.kind==='roulette') return $('roulette').click()
+    start(undefined,null,practice && !finished.untimed && !finished.survival ? '' : finished.kind,finished.provinceIndex)
+  }
   adventure.result(finished,points,practice,stamped)
-  $('reviewButton').onclick = () => review(finished.queue,finished.replies)
+  $('reviewButton').lastChild.textContent = finished.survival ? 'Repasar mi partida' : 'Repasar las 10 respuestas'
+  $('reviewButton').onclick = () => review(finished.queue.slice(0,finished.replies.length),finished.replies)
   shareResult({ correct, points, region, daily, practice, kind:finished.kind })
   show('result')
   $('summary').focus({ preventScroll: true })

@@ -45,7 +45,7 @@ export function soundboard(player) {
     page:()=>play([392,587],'page'),
     miss:()=>play([330,247],'miss'),
     tick:last=>play([last?988:698],'tick'),
-    hit:streak=>play(streak>=3?[659,784,988,1319]:[523,659,784]),
+    hit:streak=>play(streak%5===0?[523,659,784,1047,1319,1568]:streak>=3?[659,784,988,1319]:[523,659,784]),
     finish:score=>play(score===10?[392,523,659,784,1047,1319,1568]:[392,523,659,784,1047])
   }
 }

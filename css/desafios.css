@@ -1,0 +1,94 @@
+#playStyles #survival {
+  background: linear-gradient(140deg,#ca4a32,#ad1548);
+  box-shadow: inset 0 2px #ffffff38,0 5px #7f1037,0 8px #0e1130
+}
+#playStyles #roulette {
+  background: linear-gradient(135deg,#3078e5,#3930b0);
+  box-shadow: inset 0 2px #ffffff38,0 5px #251986,0 8px #0e1130
+}
+#playStyles #survival b,#playStyles #roulette b { text-wrap: balance }
+@media (max-width:850px) {
+  #playStyles button { justify-content: start }
+  #playStyles #roulette b,#playStyles #survival b { font-size:clamp(15px,4.35vw,23px) }
+  #playStyles { row-gap: 17px }
+}
+#categoryDialog { background: radial-gradient(circle at center, #5140ba, #182555 74%) }
+#selectorFrame {
+  position: relative; margin: 30px auto 15px; width: min(295px,89%,46svh); aspect-ratio: 1;
+  background: linear-gradient(135deg,#fff69f,#ffa50d 40%,#ffe953 65%,#f99723);
+  border: 2px solid #fff28a; box-shadow: 0 5px #a84c0d, 0 9px 14px #110630a3;
+  border-radius: 50%; isolation: isolate;
+}
+#selectorFrame::before {
+  content: ""; z-index: 1; position: absolute; width: 14%; aspect-ratio: 1;
+  top: -7%; left: 43%; clip-path: polygon(0 10%,50% 0,100% 10%,50% 100%);
+  background: linear-gradient(90deg,#ff9d05 50%, #fff385 50%)
+}
+#selectorDisc {
+  position: absolute; inset: 3%; border: 3px solid #252555; border-radius: 50%;
+  background: repeating-conic-gradient(from -25.714deg,#fff7 0deg 1deg,transparent 1deg 51.42857deg),
+    conic-gradient(from -25.714deg,#ed6420 0 14.2857%,#1382ee 14.2857% 28.5714%,#9543ec 28.5714% 42.8571%,
+    #dd285b 42.8571% 57.1429%,#1da365 57.1429% 71.4286%,#009ba1 71.4286% 85.7143%,#d33aaf 85.7143%);
+  box-shadow: inset 0 0 17px #1809417d;
+  transition: transform 0s cubic-bezier(.15,.64,.18,1)
+}
+#selectorDisc .art {
+  position:absolute; width:24%; top:38%; left:38%;
+  transform:rotate(var(--angle)) translateY(-137%);
+}
+#selectorFrame .hub {
+  position:absolute; inset:35%; border:4px solid #ffe348; border-radius:50%;
+  background:#24265e url(../assets/condor-180.png) center/cover;
+  box-shadow:0 4px 6px #21174f85;
+}
+#categoryPrize { min-height: 3em; text-wrap: balance; color:#fff9de; font-weight:900 }
+#challengeBar {
+  display:flex; align-items:center; justify-content:center; min-height:31px; margin:8px 0;
+  gap:14px; padding:2px 6px; background:#0f1744; border-radius:13px;
+  color:#ffe283; font-size:14px; font-weight:950
+}
+#challengeBar strong { display:flex; gap:5px }
+#challengeBar i { font: bold 24px/1 sans-serif; color:#ff5e7d; text-shadow:0 2px #aa1355 }
+#challengeBar .lost { color:#545d81; text-shadow:none }
+#feedback .cheerRight,#feedback .cheerMiss {
+  display: inline-block; margin:0 auto 8px; padding:7px 15px;
+  border:1px solid #90fff1; border-radius: 17px; color:#fff;
+  background:linear-gradient(145deg,#087d85,#016058); font-size:clamp(17px,4.6vw,22px);
+  box-shadow: inset 0 2px #ffffff35,0 4px #0e1b45; text-shadow:0 2px #17205070;
+  animation: phraseIn .34s cubic-bezier(.18,.8,.36,1.42) both
+}
+#feedback .cheerMiss { background:linear-gradient(135deg,#b23767,#7a2c74); border-color:#ffa5d5 }
+#feedback .explanation { display:block }
+#feedback .streakPrize {
+  display:block; font-size:clamp(19px,5vw,25px); margin:0 auto 4px; font-weight:1000;
+  color:#fff37b; text-shadow:0 2px #a94218,0 3px #160c3f; animation:phraseIn .43s both;
+}
+#feedback .streakPrize::before,#feedback .streakPrize::after { content:" ★ "; color:#ffb928 }
+@keyframes phraseIn { from { transform:scale(.75) translateY(6px); opacity:.15 } }
+#leagueMove { color:#94f9dc; font-weight:950 }
+#leagueRows li.podiumTeam { border:1px solid #ffda487a; background:linear-gradient(110deg,#49334d,#1b2355) }
+#leagueRows li { gap:8px }
+#leagueRows b { flex-shrink:0 }
+@media(max-width:360px) {
+  #challengeBar { font-size:12px; gap:8px }
+  #leagueRows li { font-size:13px; padding:8px }
+}
+#collection { margin: 14px 0; border-radius: 16px; background:#16204c; padding: 10px 6px; text-align:center }
+#collection summary { color:#ffe77f; cursor:pointer }
+#exclusive { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:4px; margin-top:12px }
+#exclusive label { display:grid; justify-items:center; gap:4px; text-align:center; font-size:14px; margin:0; position:relative }
+#exclusive input { opacity:0; position:absolute; inset:0; width:100%; height:100%; margin:0; cursor:pointer; z-index:1 }
+#exclusive small { color:#ffdf7b; font-size:12px }
+#exclusive .avatar { display:block; height:60px; width:60px; border-color:#8894be }
+#exclusive input:checked + .avatar { border-color:#fff365; box-shadow:0 0 0 3px #f1860d }
+#exclusive input:focus-visible + .avatar { outline:3px solid white; outline-offset:3px }
+#costNote { font-size:13px; margin-bottom:0 }
+.avatar:is([data-face="9"],[data-face="10"]) { background:url(../assets/preguntas/fauna.webp) 59.4% 0 / 960% 640% }
+.avatar[data-face="10"] { background-position:96% 0 }
+.avatar[data-face="11"] { background:url(../assets/condor-180.png) center/cover }
+#settings .gold:disabled { filter:grayscale(.9); opacity:.7 }
+.streakPrize::before { display:inline-block; width:40px; height:40px; border:2px solid #fff576;
+  vertical-align:middle; background:url(../assets/condor-180.png) center/cover; border-radius:50%;
+  margin-right:6px; animation:condorCheer .68s ease-out }
+#feedback .streakPrize::before { content:"" }
+@keyframes condorCheer { 30% { transform:translateY(-8px) rotate(15deg) } 60% { transform:rotate(-8deg) } }

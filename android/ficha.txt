@@ -5,13 +5,15 @@ Descripción breve
 Trivia de Ecuador con imágenes, duelos entre panas y una copa regional.
 
 Descripción completa
-¿Reconoces un plato típico por una imagen? ¿Te sabes los dichos de tu barrio? En EcuaTrivia 593 cada partida reúne diez preguntas de historia, geografía, cultura, gastronomía, deportes, naturaleza y cultura popular ecuatoriana.
+¿Reconoces un plato típico por una imagen? ¿Te sabes los dichos de tu barrio? En EcuaTrivia 593 una partida normal reúne diez preguntas de historia, geografía, cultura, gastronomía, deportes, naturaleza y cultura popular ecuatoriana.
 
 En Ojo de águila podrás ampliar las ilustraciones y abrir una pista escrita. En Sin apuro tendrás tiempo para pensar y repasar las explicaciones. También puedes jugar el reto diario, probar La Tri o recorrer las 24 provincias.
+
+En El último en pie empiezas con tres vidas y cada ronda te deja menos tiempo para contestar. Gira la Ruleta del Ecuador para descubrir qué categoría te dará el doble de monedas.
 
 Elige un avatar, usa comodines y gana monedas del juego y experiencia. Representa a tu región desde Ecuador o el exterior. Comparte un duelo por enlace para que un pana intente superar tu puntuación con las mismas preguntas.
 
 Las partidas locales funcionan sin conexión. Las clasificaciones y los avisos compartidos necesitan internet. El progreso se guarda en cada dispositivo.
 
-Notas de la primera versión
-758 preguntas en siete categorías. Incluye modos visuales, práctica sin reloj, duelos, clasificación regional, música y efectos opcionales.
+Novedades de la versión 1.1
+758 preguntas en siete categorías. Juega con tres vidas, gira la ruleta de categorías y desbloquea avatares. Celebra tus rachas con frases animadas, música y efectos opcionales, sin locución.

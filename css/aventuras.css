@@ -35,7 +35,7 @@
 #leagueRows li { display: flex; justify-content: space-between; gap: 8px; background: #131d49; text-align: left; padding: 11px; margin-bottom: 6px; border-radius: 13px; font-size: 14px }
 #leagueRows b { white-space: nowrap; color: var(--gold) }
 #leagueRows .own { box-shadow: inset 0 0 0 2px #45e8b3 }
-#voiceInfo,#leagueConsent { color: var(--muted); font-size: 14px; cursor: pointer }
+#leagueConsent { color: var(--muted); font-size: 14px; cursor: pointer }
 #settings input[type=checkbox] { display: inline-block; vertical-align: middle; width: 20px; height: 20px; margin: 0 6px 0 0; accent-color: var(--gold) }
 #countryField,#editor label { overflow-wrap: anywhere }
 #missions > div {
