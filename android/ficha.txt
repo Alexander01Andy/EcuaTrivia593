@@ -11,9 +11,9 @@ En Ojo de águila podrás ampliar las ilustraciones y abrir una pista escrita. E
 
 En El último en pie empiezas con tres vidas y cada ronda te deja menos tiempo para contestar. Gira la Ruleta del Ecuador para descubrir qué categoría te dará el doble de monedas.
 
-Elige un avatar, usa comodines y gana monedas del juego y experiencia. Representa a tu región desde Ecuador o el exterior. Comparte un duelo por enlace para que un pana intente superar tu puntuación con las mismas preguntas.
+Elige un avatar, usa comodines y gana monedas del juego y experiencia. Representa a tu región desde Ecuador o el exterior. Juega la Batalla de provincias y colecciona medallas de bronce, plata y oro cada semana. Comparte un duelo por enlace para que un pana intente superar tu puntuación con las mismas preguntas.
 
 Las partidas locales funcionan sin conexión. Las clasificaciones y los avisos compartidos necesitan internet. El progreso se guarda en cada dispositivo.
 
-Novedades de la versión 1.1
-758 preguntas en siete categorías. Juega con tres vidas, gira la ruleta de categorías y desbloquea avatares. Celebra tus rachas con frases animadas, música y efectos opcionales, sin locución.
+Novedades de la versión 1.2
+758 preguntas en siete categorías. Batalla de provincias con medallas semanales, un cóndor que reacciona a cada respuesta y comentarios opcionales al terminar. Música y efectos sin locución.
