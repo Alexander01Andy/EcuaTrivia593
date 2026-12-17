@@ -1,0 +1,98 @@
+#battle {
+  position:relative; isolation:isolate; display:flex; text-align:left; justify-content:space-between;
+  overflow:hidden; width:100%; min-height:128px; margin:0 auto 21px; padding:15px 4% 15px 31%;
+  border-radius:21px; border:1px solid #ffdd88; text-shadow:0 2px 3px #210e55;
+  background:linear-gradient(112deg,#183790,#512482 64%,#a32a70);
+  box-shadow:inset 0 2px #ffffff38,0 5px #531552,0 8px #0e1130
+}
+#battle::before {
+  content:""; position:absolute; inset:0 68% 0 0; z-index:-1;
+  background:url(../assets/aventuras.webp) 0% 100% / 302% 285%;
+  mask-image:linear-gradient(90deg,black 65%,transparent);
+}
+#battle b { display:block; font-size:clamp(20px,3vw,32px); line-height:1.04; letter-spacing:-.035em; margin:3px 0 }
+#battle small { color:#ffe263; font-weight:1000; text-transform:uppercase; font-size:13px; letter-spacing:.065em }
+#battleSubtitle { font-size:15px; color:#f0e2ff }
+#battle svg { color:#3e1a31; background:linear-gradient(#fff082,#ffbf1a); width:43px; height:43px; border-radius:50%;
+  border:2px solid #ffef85; box-shadow:0 4px #d96017,0 7px #3d1352; padding:10px }
+#battleDialog { background:radial-gradient(ellipse at 40% -20%,#623594,transparent 58%),linear-gradient(120deg,#1d316b,#141d49) }
+#battleDialog h2,#opinionDialog h2 { margin-inline:53px; overflow-wrap:anywhere }
+#battleDialog h2 { color:#ffe569; text-shadow:0 3px #421550 }
+#battleDialog .chip { font-size:16px; max-width:100%; white-space:normal; height:auto; min-height:43px; padding:8px 18px }
+#battleTeam { margin:13px auto; color:#ffea82 }
+#battleTeam::after { content:"✎"; color:white; font-size:21px }
+#battleDetails,#cabinet,#battleResult { border-radius:18px; border:1px solid #8489d170; padding:14px; background:#0d1649ab }
+#battleTable { padding-bottom:10px; border-bottom:1px solid #989be344; font-weight:900; color:#9bf9f0 }
+#medalSteps { display:grid; grid-template-columns:repeat(3,1fr); margin:14px auto; gap:4px }
+#medalSteps > span { display:grid; justify-items:center; font-weight:1000 }
+#medalSteps small,#cabinet small,#battleResult small { display:block; color:#d5d9ff; font-weight:800; font-size:13px }
+#medalSteps .locked .medal { filter:saturate(.58) brightness(.78) }
+.medal {
+  --rim:#ffa363; --shine:#fff4ab; --shadow:#8f3911; --metal:#ce6726;
+  display:inline-grid; flex-shrink:0; place-items:center; width:48px; height:48px; border-radius:50%;
+  margin:13px 0 8px; position:relative; isolation:isolate; font:bold 27px/1 sans-serif;
+  color:var(--shine); text-shadow:0 2px var(--shadow);
+  background:linear-gradient(135deg,var(--shine),var(--rim) 52%,var(--metal));
+  box-shadow:inset 0 0 0 2px var(--rim),0 3px var(--shadow),0 6px 6px #060e39
+}
+.medal::before {
+  content:""; position:absolute; left:12%; right:12%; bottom:98%; height:33%;
+  background:linear-gradient(100deg,#ffe951 35%,#2367f4 35% 64%,#ff4157 64%);
+  clip-path:polygon(0 0,38% 0,50% 46%,62% 0,100% 0,72% 100%,28% 100%)
+}
+.medal::after { content:""; position:absolute; inset:5px; border-radius:50%; z-index:-1;
+  background:linear-gradient(150deg,var(--metal),var(--rim)); box-shadow:inset 0 2px 2px var(--shadow),0 1px var(--shine) }
+.medal.m2 { --rim:#c4e7fd; --metal:#748cbf; --shadow:#3b4e89; --shine:white }
+.medal.m3 { --rim:#ffdf40; --metal:#fa9804; --shadow:#ac5205; --shine:#ffffc7 }
+#battleProgress { display:block; width:100%; height:11px; margin:7px auto }
+#battleGoal { color:#ffe474; font-size:15px }
+#battleDialog .note { font-size:14px; margin-bottom:6px; color:#dee3ff }
+#battleDialog .gold { display:flex; margin-bottom:18px }
+#cabinet { margin:15px auto 0; padding:12px; color:#ffe478 }
+#cabinet summary { cursor:pointer }
+#cabinetList { list-style:none; color:white; padding:0; max-height:220px; overflow:auto }
+#cabinetList li { display:flex; align-items:center; text-align:left; gap:15px; padding:6px; border-bottom:1px solid #ffffff25 }
+#cabinet p { color:#cfd8ff; font-size:13px }
+#battleResult { display:flex; gap:15px; width:100%; color:#ffe367; margin:10px auto; padding:9px }
+#battleResult.promoted { background:linear-gradient(135deg,#732b7b,#2d2276); border-color:#ffdc5a }
+.promoted .medal { animation:medalWin .7s ease-out }
+@keyframes medalWin { from { transform:scale(.3) rotate(-50deg) } 60% { transform:scale(1.16) rotate(9deg) } }
+@media(max-width:600px) {
+  #battle { padding:10px 12px 10px 30%; gap:5px; min-height:112px; border-radius:17px }
+  #battle::before { background-size:auto 285%; background-position:6% 100% }
+  #battle small { font-size:11px }
+  #battleSubtitle { font-size:13px; line-height:1.15; display:block }
+  #battle svg { width:32px; height:32px; padding:6px }
+  #battleDialog h2 { font-size:clamp(20px,5.9vw,24px); margin-bottom:11px }
+  #battleDetails { padding:10px }
+  #battleDialog { font-size:15px }
+}
+#feedback .mascot { display:inline-block; position:relative; flex-shrink:0; width:41px; height:41px; border:2px solid #ffe364;
+  background:#24265e url(../assets/condor-180.png) center/cover; border-radius:50%; box-shadow:0 3px #10133a;
+  vertical-align:middle; margin-right:8px; animation:condorCheer .68s ease-out }
+.mascot::after { position:absolute; bottom:-3px; right:-6px; border:1px solid #fffdba; background:#078570;
+  color:white; width:18px; height:18px; font:bold 14px/18px sans-serif; border-radius:50%; content:"✓" }
+#feedback .mascot.miss { animation:condorMiss .52s ease-in-out }
+#feedback .mascot.timeout { animation:condorTime .6s ease-out }
+.mascot.miss::after { content:"!"; background:#bc2857 }
+.mascot.timeout::after { content:"◷"; background:#7533af }
+#feedback .mascot.combo { animation:medalWin .68s ease-out }
+.mascot.combo::after { content:"★"; color:#643600; background:#ffd537 }
+#feedback .cheerMiss,#feedback .cheerRight { display:inline-flex; align-items:center; max-width:100%; padding:6px 12px 6px 7px }
+#feedback .celebration .bonus { display:flex; align-items:center; padding:2px 13px 2px 3px }
+#feedback .celebration .mascot { width:31px; height:31px }
+#feedback .mascot::after { box-sizing:content-box }
+@keyframes condorMiss { 25%,75% { transform:translateX(-4px) rotate(-9deg) } 50% { transform:translateX(4px) rotate(9deg) } }
+@keyframes condorTime { 40% { transform:rotate(-25deg) } 70% { transform:rotate(12deg) } }
+#opinion { font-size:15px; margin:14px auto 0 }
+#stars { display:flex; justify-content:center; margin:6px auto 14px }
+#stars button { font:32px/1 sans-serif; color:#8d9bd0; width:19%; max-width:52px; height:46px; text-shadow:0 3px #0f184c }
+#stars .filled { color:#ffdf36; text-shadow:0 3px #d9790c }
+#comment { color:white; background:#0f1942; border:1px solid #818cc6; padding:10px; border-radius:12px;
+  resize:vertical; display:block; font:700 16px/1.35 Nunito,sans-serif; margin:10px auto; width:100% }
+#comment::placeholder { color:#aab8e2 }
+#opinionPreview { white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; color:#ffe86c }
+#sendOpinion { background:#087c56; box-shadow:0 4px #024c39 }
+#copyOpinion { font-size:16px }
+#copyOpinion:disabled { opacity:.5 }
+#opinionDialog .note,#opinionStatus { font-size:14px }

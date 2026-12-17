@@ -29,7 +29,8 @@
   <link rel="stylesheet" href="css/efectos.css?v=13">
   <link rel="manifest" href="juego.webmanifest">
   <link rel="stylesheet" href="css/desafios.css?v=14">
-  <script type="module" src="js/juego.js?v=14"></script>
+  <link rel="stylesheet" href="css/batalla.css?v=15">
+  <script type="module" src="js/juego.js?v=15"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -112,6 +113,10 @@
           <span class="bannerAction"><span id="dailyLabel">Jugar el reto</span><svg><use href="#down"/></svg></span>
         </button>
       </div>
+      <button id="battle" aria-haspopup="dialog" disabled>
+        <span><small>Liga semanal</small><b>Batalla de provincias</b><span id="battleSubtitle"></span></span>
+        <svg aria-hidden="true"><use href="#triangle"/></svg>
+      </button>
       <section id="playStyles" aria-label="Más modos de juego">
         <button id="visual" disabled aria-haspopup="dialog">
           <span><b>Ojo de águila</b><small>Adivina por la imagen</small></span>
@@ -237,6 +242,7 @@
       <p id="newLevel"></p>
       <p id="resultRank"></p>
       <p class="note" id="regionResult" role="status"></p>
+      <button id="battleResult" hidden aria-haspopup="dialog"></button>
       <p role="status" id="duelDelivery" hidden></p>
       <button class="chip" id="retryDuel" hidden>Reintentar aviso</button>
       <p id="missionResult"></p>
@@ -260,6 +266,7 @@
         <button id="copyDuel">Copiar enlace del duelo</button>
       </div>
       <p role="status" id="shared"></p>
+      <button class="chip" id="opinion" aria-haspopup="dialog">¿Qué te pareció el juego?</button>
     </section>
   </main>
 
@@ -312,6 +319,42 @@
     <label>Destino<select id="provinceTrip"></select></label>
     <div id="landmark"></div>
     <button class="gold" id="visit">¡Vamos de viaje!</button>
+  </dialog>
+  <dialog class="adventure" id="opinionDialog" aria-labelledby="opinionTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="opinionTitle">Tu opinión</h2>
+    <p id="opinionMode"></p>
+    <div id="stars" role="group" aria-label="Puntúa la partida de 1 a 5"></div>
+    <label for="comment">¿Qué te gustó o cambiarías?</label>
+    <textarea id="comment" rows="3" maxlength="280" placeholder="Comentario opcional" autocomplete="off"></textarea>
+    <p class="note">El juego no guarda ni envía tu opinión. Copia el texto o elige en WhatsApp a quien te invitó a jugar. Evita incluir datos personales.</p>
+    <p id="opinionPreview" aria-live="polite"></p>
+    <div class="social">
+      <button class="chip" id="copyOpinion" disabled>Copiar</button>
+      <a id="sendOpinion" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    </div>
+    <p id="opinionStatus" role="status"></p>
+  </dialog>
+  <dialog id="battleDialog" class="adventure" aria-labelledby="battleTitle">
+    <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
+    <h2 id="battleTitle">Batalla de provincias</h2>
+    <p>10 preguntas, 7 categorías. Representa a una de las 24 provincias o al Exterior.</p>
+    <button class="chip" id="battleTeam" aria-haspopup="dialog"></button>
+    <section id="battleDetails">
+      <p id="battleTable" role="status"></p>
+      <div id="medalSteps"></div>
+      <b id="battlePoints"></b>
+      <progress id="battleProgress" max="3000" aria-label="Progreso hasta Oro"></progress>
+      <p id="battleGoal"></p>
+    </section>
+    <p id="battleStatus" class="note"></p>
+    <button class="gold" id="battlePlay">¡A competir!</button>
+    <button id="battleRanking" class="chip" aria-haspopup="dialog">Clasificación nacional</button>
+    <details id="cabinet">
+      <summary id="cabinetLabel">Mis medallas</summary>
+      <ol id="cabinetList"></ol>
+      <p>Cuenta tu mejor medalla por equipo y semana en este dispositivo. Solo puntúan las partidas de Batalla. El lunes a medianoche de Ecuador continental empieza otra semana.</p>
+    </details>
   </dialog>
   <dialog id="categoryDialog" class="adventure" aria-labelledby="wheelTitleEC">
     <button class="round close" aria-label="Cerrar"><svg><use href="#close"/></svg></button>
@@ -417,6 +460,7 @@
     <p>En «Sin apuro» practicas sin reloj, con 50/50 y 2 intentos gratis. Al terminar puedes repasar tus respuestas.</p>
     <p>En «El último en pie» tienes tres vidas. Cada diez preguntas baja el tiempo disponible hasta un mínimo de ocho segundos. Supera tu récord personal con comodines gratis.</p>
     <p>En «Ruleta del Ecuador» la categoría sorteada abre la partida y cada acierto en ella vale el doble de monedas.</p>
+    <p>En «Batalla de provincias» acumulas puntos personales por equipo para ganar Bronce (500), Plata (1500) u Oro (3000) cada semana. Toca tu equipo para editar el perfil.</p>
     <h3>Música y regiones</h3>
     <p>La nota activa la música. La melodía cambia al empezar una partida. El altavoz controla los efectos. En tu perfil, elige tu provincia y marca «Participar en la Copa Nacional» para sumar aciertos a tu región.</p>
     <h3>La batalla de las regiones</h3>

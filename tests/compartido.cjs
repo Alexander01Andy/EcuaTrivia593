@@ -144,6 +144,24 @@ async function test(browser) {
     }
   }
   assert.equal(sent[3].pana,sent[4].pana)
+  await third.click('#battle')
+  await third.waitForFunction(()=>document.querySelector('#battleTable').textContent.includes('Puesto'))
+  assert.match(await third.textContent('#battleStatus'),/Participas/)
+  await third.click('#battleRanking')
+  assert.match(await third.textContent('#leagueTitle'),/Batalla/)
+  await third.click('#leaguesDialog .close')
+  await third.click('#battlePlay')
+  await third.evaluate(()=>{
+    for(let i=0;i<10;i++){
+      document.querySelector('#answers button').click()
+      document.querySelector('#next').click()
+    }
+  })
+  await third.waitForFunction(()=>document.querySelector('#regionResult').textContent.includes('Sumaste'))
+  assert.equal(sent.length,6)
+  assert.equal(sent[5].team,'ES')
+  assert.equal(sent[5].region,'Exterior')
+  assert.equal('alias' in sent[5],false)
   unavailable=true
   await second.reload()
   await second.waitForFunction(()=>document.querySelector('#scope').textContent.includes('Sin conexión'))

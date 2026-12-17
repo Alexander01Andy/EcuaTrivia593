@@ -117,7 +117,7 @@ public final class GameActivity extends Activity {
 
     private void goBack() {
         if (game.canGoBack()) { game.goBack(); return; }
-        game.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');"+
+        game.evaluateJavascript("(()=>{const d=document.activeElement?.closest('dialog[open]')||document.querySelector('dialog[open]');"+
             "if(d){d.close();return true}for(const id of ['exit','back']){"+
             "const b=document.getElementById(id);if(b&&b.offsetWidth){b.click();return true}}return false})()",
             handled->{ if(!"true".equals(handled)) moveTaskToBack(true); });

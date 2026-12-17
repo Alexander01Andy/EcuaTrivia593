@@ -1,3 +1,4 @@
+import { battle } from './batalla.js?v=15'
 import { challengeBar, survivalTime } from './desafios.js'
 import { soundboard, celebrate } from './efectos.js?v=14'
 import { historyOfGames } from './sorteo.js'
@@ -14,7 +15,7 @@ import { tournament, number, shared } from './torneo.js?v=6'
 import { calendar, cupPoints } from './copa.js'
 import { record, regionOf, rollWeek } from './regiones.js'
 import { challenge, finishChallenge, roundId } from './reto.js'
-import { shareResult } from './compartir.js?v=14'
+import { shareResult, playerOpinion } from './compartir.js?v=15'
 import { categories, places, prepareBank, shuffle, newRound, dailyRound, readProfile } from './partida.js?v=14'
 
 const $ = id => document.getElementById(id)
@@ -59,6 +60,7 @@ function updateProfile() {
   $('progress').value = player.xp % 1000
   $('best').textContent = player.best + '/10'
   $('played').textContent = player.played
+  provinceBattle.home()
   $('personalBest').textContent = player.survivalBest ? 'Récord · ' + player.survivalBest + ' aciertos' : 'Tres vidas'
 }
 
@@ -103,7 +105,9 @@ function artPosition(element, index) {
 
 const cup = tournament(player)
 const league = leagueProfile(player)
+const provinceBattle = battle(player,start,playSound)
 facebookProfile()
+playerOpinion()
 const notices = alertsFor(player)
 const adventure = adventures({player,updateProfile,start,playSound})
 for (const name of ['wheelDialog','chests']) $(name).addEventListener('close',notices.render)
@@ -111,6 +115,7 @@ const aids = lifelines({current: () => round, player, updateProfile, tick, playS
 $('aidHelp').onclick = () => openDialog('aidInfo')
 
 function refreshHome() {
+  provinceBattle.home()
   adventure.render()
   notices.render()
   const today = challenge()
@@ -264,7 +269,7 @@ function start(first, daily = null, kind = '', provinceIndex = null, duel = null
   if (duel) queue = duel.queue
   else if (daily) queue = dailyRound(bank, daily.day)
   else {
-    const drawn = !kind || kind==='survival' || kind==='roulette' ? drawTen(first) :
+    const drawn = !kind || kind==='battle' || kind==='survival' || kind==='roulette' ? drawTen(first) :
       themed(bank,kind,provinceIndex,history.order())
     queue = shuffleOptions(drawn)
   }
@@ -276,7 +281,7 @@ function start(first, daily = null, kind = '', provinceIndex = null, duel = null
     duration, timeUsed: false, replies: [], region, daily, practice: Boolean(survival || untimed || duel || daily?.complete), id: daily?.id ?? roundId(),
     index: 0, correct: 0, mistakes: 0, xp: 0, fast: 0, streak: 0, bestRun: 0
   }
-  $('mode').textContent = modeNames[kind] || (round.practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional')
+  $('mode').textContent = kind==='battle' ? 'Batalla' : modeNames[kind] || (round.practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional')
   $('game').classList.toggle('studying',untimed)
   $('game').classList.remove('urgent')
   $('extraTime').hidden = $('timedHelp').hidden = untimed
@@ -295,6 +300,10 @@ function scoreOf(game) {
 
 function liveScore() {
   challengeBar(round)
+  if(round.kind==='battle') {
+    $('challengeBar').hidden=false
+    $('challengeBar').textContent='⚑ '+provinceBattle.team()
+  }
   $('run').textContent = 'Racha · ' + round.streak
   $('livePoints').textContent = number(scoreOf(round)) + ' pts'
 }
@@ -437,6 +446,13 @@ function answer(button) {
     badge.textContent = '¡' + round.streak + ' seguidas, mi pana!'
     $('feedback').append(badge)
   }
+  if (!right || round.streak % 5 !== 0) {
+    const condor=document.createElement('span')
+    condor.className='mascot '+(value===null?'timeout':!right?'miss':round.streak>=3?'combo':'hit')
+    condor.setAttribute('aria-hidden','true')
+    const container=title.querySelector('.bonus') ?? title
+    container.prepend(condor)
+  }
   const explanation=document.createElement('span')
   explanation.className='explanation'
   explanation.textContent=item.detail
@@ -528,6 +544,7 @@ $('next').onclick = () => {
     if (finished.kind==='roulette') return $('roulette').click()
     start(undefined,null,practice && !finished.untimed && !finished.survival ? '' : finished.kind,finished.provinceIndex)
   }
+  provinceBattle.finish(finished,points)
   adventure.result(finished,points,practice,stamped)
   $('reviewButton').lastChild.textContent = finished.survival ? 'Repasar mi partida' : 'Repasar las 10 respuestas'
   $('reviewButton').onclick = () => review(finished.queue.slice(0,finished.replies.length),finished.replies)
@@ -556,6 +573,10 @@ async function loadBank() {
     bank = prepareBank(await response.json())
     for (const button of [$('play'), $('daily'), ...$('categories').children]) button.disabled = false
     adventure.ready(bank)
+    $('battle').disabled=false
+    const fromLink=()=>{ if(location.hash==='#batalla' && $('game').hidden) provinceBattle.open() }
+    window.addEventListener('hashchange',fromLink)
+    fromLink()
     $('bell').disabled = false
     if (location.hash === '#avisos') $('bell').click()
     if (location.hash === '#reto') {
