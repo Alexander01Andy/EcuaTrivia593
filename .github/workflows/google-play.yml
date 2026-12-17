@@ -47,9 +47,13 @@ jobs:
           set -euo pipefail
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
+          export ANDROID_AVD_HOME="$OUT/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name juego --package 'system-images;android-36;google_apis;x86_64' --device pixel_6 --path "$OUT/juego.avd"
           config="$OUT/juego.avd/config.ini"
           sed -i -E 's/^hw.lcd.height *=.*/hw.lcd.height=1920/;s/^hw.lcd.width *=.*/hw.lcd.width=1080/;s/^hw.lcd.density *=.*/hw.lcd.density=400/' "$config"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-36\n' "$OUT/juego.avd" > "$ANDROID_AVD_HOME/juego.ini"
+          emulator -list-avds | grep -Fx juego
           adb start-server
           nohup emulator -avd juego -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader -camera-back none -camera-front none < /dev/null > "$OUT/emulator.log" 2>&1 &
           pid=$!
