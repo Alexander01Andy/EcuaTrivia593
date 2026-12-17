@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.alexander01andy.ecuatrivia593.test">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
+    <instrumentation android:name=".GameTest" android:targetPackage="io.github.alexander01andy.ecuatrivia593"/>
+    <application android:label="Pruebas de EcuaTrivia"/>
+</manifest>

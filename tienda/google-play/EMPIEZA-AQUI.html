@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es-EC">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcuaTrivia 593 · Lanzamiento en Google Play</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1635;color:#f6f7ff;font:16px/1.53 system-ui,sans-serif}
+main{width:min(94%,800px);margin:24px auto}header,section{border:1px solid #485d91;border-radius:20px;overflow:hidden;background:#1a2950;margin-bottom:16px;padding:22px}
+header{padding:0}img{width:100%;display:block}header div{padding:20px}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(22px,6vw,32px)}h2{font-size:21px;color:#ffdd5f}p:last-child{margin-bottom:0}
+b,strong{color:#ffeb9c}a{color:#9feafe}code{overflow-wrap:anywhere}label{display:flex;align-items:start;gap:12px;padding:9px 0;border-top:1px solid #fff2}
+input{width:20px;height:20px;flex-shrink:0;accent-color:#ffd43d}progress{width:100%;accent-color:#76edbc}small{color:#ced9f8}
+@media print{body,main,header,section{color:black;background:white}b,strong,h2,a,small{color:#122c61}header img{display:none}section{break-inside:avoid}}
+</style>
+<main>
+<header><img src="ficha/portada.png" alt="EcuaTrivia 593"><div>
+<h1>Tu primera versión en Google Play</h1>
+<p>Android 1.2.1 · Código 4 · API 36 · Español</p>
+<p>Primero extrae todo el ZIP en una carpeta privada. La firma se realiza en tu computadora. El juego todavía no está publicado en la tienda.</p>
+<progress id="progressBar" value="0" max="10"></progress>
+<small id="count" aria-live="polite">Marca las tareas mientras avanzas. Puedes imprimir esta lista.</small>
+</div></header>
+<section><h2>1. Prepara la cuenta</h2>
+<label><input type="checkbox"><span>Regístrate en <a href="https://play.google.com/console/signup">Google Play Console</a>. La inscripción cuesta <b>25 USD una sola vez</b>. Elige una cuenta personal si publicas a título propio.</span></label>
+<label><input type="checkbox"><span>Completa las verificaciones solicitadas. Para una cuenta personal nueva hace falta acceso a un <a href="https://support.google.com/googleplay/android-developer/answer/14316361?hl=es">Android físico sin root con Android 10 o superior</a>. Usa la misma cuenta en la aplicación Play Console.</span></label>
+<label><input type="checkbox"><span>Crea <b>EcuaTrivia 593</b> como juego gratuito en español, categoría Preguntas y respuestas. Confirma la disponibilidad del identificador <code>io.github.alexander01andy.ecuatrivia593</code> antes del primer envío.</span></label>
+</section>
+<section><h2>2. Firma el paquete en Windows</h2>
+<label><input type="checkbox"><span>Instala un <a href="https://adoptium.net/temurin/releases/">JDK 17 o posterior</a> con su opción de añadir a PATH. Si tienes Android Studio, el script también busca su JDK instalado en la ruta habitual.</span></label>
+<label><input type="checkbox"><span>Abre <b>firmar.cmd</b>. En la primera ejecución elige una contraseña privada y vuelve a introducirla cuando se solicite. Las letras pueden no verse al escribir. En Mac o Linux ejecuta <code>bash firmar.sh</code>.</span></label>
+<label><input type="checkbox"><span>Guarda en privado una copia de <code>EcuaTrivia593-subida.p12</code> de tu carpeta personal. Conserva la contraseña en otro lugar seguro. Nunca envíes estos datos por chat ni los subas a GitHub.</span></label>
+<p><strong>Solo si la firma termina correctamente</strong>, sube <b>EcuaTrivia593-Play.aab</b> a Play Console. El APK de prueba, el ZIP y el AAB sin firma tienen otros usos.</p>
+</section>
+<section><h2>3. Completa la ficha</h2>
+<label><input type="checkbox"><span>Usa los <a href="ficha/ficha.txt">textos de ficha</a>, el <a href="ficha/icono.png">icono</a>, la <a href="ficha/portada.png">portada</a> y las capturas de la carpeta ficha. Añade tu correo de soporte real y las URL de <a href="https://alexander01andy.github.io/EcuaTrivia593/soporte.html">ayuda</a> y <a href="https://alexander01andy.github.io/EcuaTrivia593/privacidad.html">privacidad</a>.</span></label>
+<label><input type="checkbox"><span>Comprueba las <a href="declaraciones.txt">declaraciones de contenido y datos</a>, revisa los derechos y selecciona territorios. Google te pedirá confirmar la información.</span></label>
+</section>
+<section><h2>4. Prueba antes de publicar</h2>
+<label><input type="checkbox"><span>Activa Play App Signing, crea la prueba interna y carga el AAB firmado. Prueba en un teléfono la música, el botón Atrás, los avatares, el modo avión y los duelos. Si instalaste el APK de prueba manualmente, la firma es distinta. Desinstalarlo elimina el progreso que tiene ese APK.</span></label>
+<label><input type="checkbox"><span>Para cuentas personales nuevas, organiza una <a href="https://support.google.com/googleplay/android-developer/answer/14151465?hl=es">prueba cerrada</a>. Al menos 12 personas deben aceptar y permanecer inscritas durante 14 días consecutivos. Usa la <a href="pruebas.txt">guía para participantes</a> y documenta sus experiencias. Luego solicita acceso a producción y espera la aprobación de Google.</span></label>
+<p><a href="LEEME.txt">Guía detallada y enlaces oficiales</a></p></section>
+</main>
+<script>
+const checks=[...document.querySelectorAll('input')]
+function update(){
+ const done=checks.filter(c=>c.checked).length
+ document.getElementById('progressBar').value=done
+ document.getElementById('count').textContent=done+' de '+checks.length+' pasos marcados. Imprime la lista para conservarla.'
+}
+for(const c of checks)c.onchange=update
+update()
+</script>
+</html>

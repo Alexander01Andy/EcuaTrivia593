@@ -62,6 +62,13 @@ public final class GameActivity extends Activity {
     }
 
     private final class LocalGame extends WebViewClient {
+        @Override public void onPageFinished(WebView view, String url) {
+            // En una WebView de una sola ventana, las pestañas nuevas pueden bloquearse.
+            // La navegación pasa siempre por la lista de destinos permitidos.
+            if (url.equals(SITE)) view.evaluateJavascript(
+                "document.querySelectorAll('a[target=_blank]').forEach(a=>a.removeAttribute('target'))", null);
+        }
+
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             Uri uri=req.getUrl();
             String path=uri.getPath();
@@ -82,7 +89,7 @@ public final class GameActivity extends Activity {
             Uri uri=req.getUrl();
             if (!req.isForMainFrame()) return true;
             if ("https".equals(uri.getScheme()) && HOST.equals(uri.getAuthority()) &&
-                (PATH.equals(uri.getPath()) || (PATH+"privacidad.html").equals(uri.getPath()))) return false;
+                (PATH.equals(uri.getPath()) || (PATH+"privacidad.html").equals(uri.getPath()) || (PATH+"soporte.html").equals(uri.getPath()))) return false;
             if (uri.toString().startsWith("ecua593://calendar/")) {
                 String time=uri.getLastPathSegment();
                 if (time!=null && time.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) calendar(time);

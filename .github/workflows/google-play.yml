@@ -1,0 +1,95 @@
+name: Probar EcuaTrivia para Google Play
+on:
+  workflow_dispatch:
+  push:
+    branches: [play-store]
+    paths: ['android/**', 'tienda/google-play/**', '.github/workflows/google-play.yml']
+permissions:
+  contents: read
+jobs:
+  emulador:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar herramientas de Android 16
+        run: |
+          set -e
+          curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$RUNNER_TEMP/bundletool.jar"
+          echo "378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  $RUNNER_TEMP/bundletool.jar" | sha256sum -c
+          echo "BUNDLETOOL=$RUNNER_TEMP/bundletool.jar" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/android" >> "$GITHUB_ENV"
+          echo "ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar" >> "$GITHUB_ENV"
+          echo "BUILD_TOOLS=$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          for attempt in 1 2 3; do
+            if "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'platform-tools' 'system-images;android-36;google_apis;x86_64' > "$RUNNER_TEMP/sdk.log"; then break; fi
+            tail -c 800 "$RUNNER_TEMP/sdk.log"
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep 10
+          done
+      - name: Validar el AAB y crear APK con certificado desechable
+        run: |
+          bash android/build.sh
+          bash android/test/compilar.sh
+          keytool -genkeypair -alias prueba -dname "CN=Emulador temporal" -keyalg RSA -keysize 2048 -validity 10 -keystore "$OUT/ci.p12" -storepass android -keypass android
+          java -jar "$BUNDLETOOL" build-apks --bundle="$OUT/EcuaTrivia593-sin-firma.aab" --output="$OUT/app.apks" --mode=universal --ks="$OUT/ci.p12" --ks-key-alias=prueba --ks-pass=pass:android --key-pass=pass:android --aapt2="$BUILD_TOOLS/aapt2"
+          unzip -p "$OUT/app.apks" universal.apk > "$OUT/app.apk"
+          "$BUILD_TOOLS/zipalign" -f 4 "$OUT/instrumentacion/prueba.apk" "$OUT/test.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$OUT/ci.p12" --ks-pass pass:android "$OUT/test.apk"
+          "$BUILD_TOOLS/apksigner" verify "$OUT/app.apk"
+      - name: Configurar Android 16
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          export ANDROID_AVD_HOME="$OUT/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name juego --package 'system-images;android-36;google_apis;x86_64' --device pixel_6 --path "$OUT/juego.avd"
+          config="$OUT/juego.avd/config.ini"
+          sed -i -E 's/^hw.lcd.height *=.*/hw.lcd.height=1920/;s/^hw.lcd.width *=.*/hw.lcd.width=1080/;s/^hw.lcd.density *=.*/hw.lcd.density=400/' "$config"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-36\n' "$OUT/juego.avd" > "$ANDROID_AVD_HOME/juego.ini"
+          emulator -list-avds | grep -Fx juego
+      - name: Instalar y jugar sin red en el dispositivo virtual
+        timeout-minutes: 12
+        run: |
+          bash android/test/emulador.sh swiftshader_indirect || {
+            status=$?
+            if [[ $status != 75 ]]; then exit "$status"; fi
+            echo "El emulador se cerró. Reiniciando con renderizado por software."
+            bash android/test/emulador.sh software
+          }
+      - name: Revisar registros y cerrar el emulador
+        if: always()
+        run: |
+          test -f "$OUT/emulator.log" || exit 0
+          free -hm
+          sudo dmesg | grep -iE 'out of memory|oom-kill|killed process|qemu.*fault' | tail -10 || true
+          tail -20 "$OUT/emulator.log" || true
+          tail -45 "$OUT/game.log" || true
+      - name: Guardar capturas del emulador
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: EcuaTrivia-Android
+          path: capturas/**/*.png
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Preparar la descarga para Windows
+        run: python3 android/paquete.py "$OUT" capturas descarga
+      - name: Guardar el AAB sin firma y la ficha de Google Play
+        uses: actions/upload-artifact@v6
+        with:
+          name: EcuaTrivia593-Google-Play
+          path: descarga/
+          retention-days: 7
+          if-no-files-found: error

@@ -216,6 +216,10 @@ La aplicación incluye los recursos del juego dentro del paquete y conserva el m
 
 Para generar una versión en Linux se necesitan JDK 17 o posterior, Android SDK Platform 36, Build Tools 36, bundletool, zip y unzip. Configura `ANDROID_JAR`, `BUILD_TOOLS` y `BUNDLETOOL` con las rutas de android.jar, la carpeta de herramientas y el archivo bundletool-all.jar. Si defines `ECJ` se usa el compilador de Eclipse en vez de javac. Ejecuta `bash android/build.sh`. El paquete se escribe sin firma en `android/build/` o en `OUT`. La [guía de publicación](android/LEEME.txt) explica cómo firmar una copia en privado. Nunca guardes las claves de subida en GitHub.
 
+La [prueba de Android 16](.github/workflows/google-play.yml) se puede ejecutar desde **Actions → Probar EcuaTrivia para Google Play → Run workflow** en el repositorio público. Genera un APK desde el AAB y lo instala con una clave temporal. Desactiva los datos y el wifi, recorre los modos, comprueba el guardado de una ronda de diez preguntas con siete categorías y abre la ayuda local. El módulo de prueba y su certificado quedan fuera del AAB de publicación.
+
+La carpeta [tienda/google-play](tienda/google-play/) contiene la plantilla de la guía incluida en el ZIP de lanzamiento, un borrador de invitación para las pruebas cerradas y los puntos que debe revisar el titular de la cuenta. Si pasan las pruebas, descarga **EcuaTrivia593-Google-Play** desde la sección **Artifacts** de la ejecución durante los siguientes siete días. Extrae el ZIP, abre `EMPIEZA-AQUI.html` y firma en tu computadora. Para reconstruir esa carpeta en Linux ejecuta `python3 android/paquete.py android/build capturas descarga` después de compilar y extraer las ocho capturas en `capturas/`. Antes de preparar una actualización cambia la versión y el código en el manifiesto, la guía y la ficha.
+
 La web usa un manifiesto con apertura independiente cuando el navegador admite instalarla. Si cambias el dominio, actualiza primero el origen admitido en el marcador, los enlaces públicos y las rutas de Android. Conserva el origen de GitHub Pages para los usuarios de versiones anteriores.
 
 ## iPhone y App Store
