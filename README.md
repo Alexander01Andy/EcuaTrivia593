@@ -6,9 +6,9 @@ Juego de preguntas sobre Ecuador para [GitHub Pages](https://alexander01andy.git
 
 Pulsa **¡Jugar ahora!** para comenzar al azar o elige la tarjeta de la primera categoría. Cada ronda normal incluye una pregunta de cada una de las siete categorías y tres adicionales de categorías distintas. Se mezclan las diez preguntas y sus opciones sin repetir enunciados. Si elegiste una categoría, su primera pregunta pasa al inicio.
 
-En los modos con reloj cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segundo restante y 5 monedas. Las recompensas se acreditan al terminar la partida y cada 1000 XP se sube un nivel. El saldo inicial es de 50 monedas. El máximo es de 200 XP por acierto, incluso con tiempo extra.
+En la partida normal cada pregunta dura 20 segundos. Los aciertos otorgan 100 XP más 5 XP por segundo restante y 5 monedas. Las recompensas se acreditan al terminar la partida y cada 1000 XP se sube un nivel. El saldo inicial es de 50 monedas. El máximo es de 200 XP por acierto, incluso con tiempo extra.
 
-Toca el avatar para editar el alias, elegir entre nueve avatares y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
+Toca el avatar para editar el alias, elegir entre nueve avatares gratuitos y seleccionar una de las 24 provincias o la opción de ecuatorianos en el extranjero. En la colección del perfil puedes desbloquear al Jaguar por 75 monedas, al Delfín rosado por 100 y al Cóndor 593 por 150. Se descuentan monedas del juego solo al guardar el perfil. La clave local `ecua593` conserva también los perfiles de la versión anterior. Los datos se guardan por navegador y origen, sin sincronización entre dispositivos.
 
 ## Banco y rotación de temas
 
@@ -16,7 +16,10 @@ Hay 758 enunciados. El banco general reúne las 600 filas originales de `data/pr
 
 En el banco original hay 222 pares con explicaciones idénticas. El sorteo agrupa esos pares y otras formulaciones equivalentes identificadas en `js/sorteo.js`. Una ronda nueva elige como máximo una pregunta de cada grupo. El historial local `ecua593.historial` recuerda solo los grupos mostrados, también si se abandona una ronda. Se eligen primero los grupos pendientes de cada categoría y luego los menos recientes. Las modalidades con pocos temas pueden volver a mostrar uno antes que el banco completo. El reto diario depende de la fecha, los duelos reproducen el enlace y la ruta provincial siempre arranca con la capital elegida.
 
-## Dos formas de jugar desde el inicio
+## Modos de juego desde el inicio
+
+- [**El último en pie**](https://alexander01andy.github.io/EcuaTrivia593/#survival) empieza con tres vidas. Pierdes una al fallar o dejar que se acabe el tiempo. Cada ronda de diez preguntas reduce el reloj en dos segundos, desde 20 hasta un mínimo de 8. Cada acierto vale 100 puntos. Guarda tu récord personal de aciertos sin dar monedas, XP ni puntos para la Copa.
+- [**Ruleta del Ecuador**](https://alexander01andy.github.io/EcuaTrivia593/#roulette) sortea la primera categoría. Cada acierto en ella vale 10 monedas. Las otras seis categorías siguen presentes y cada acierto en ellas vale 5 monedas.
 
 - [**Ojo de águila**](https://alexander01andy.github.io/EcuaTrivia593/#visual) añade 35 preguntas ilustradas en `data/visual.js`. Cada ronda elige diez de las siete categorías. La pista escrita se abre sola si la ilustración falla o tarda más de 2,5 segundos en llegar. Las partidas dan premios y permiten retar a un pana con las mismas imágenes y opciones.
 - [**Sin apuro**](https://alexander01andy.github.io/EcuaTrivia593/#study) elige diez preguntas del banco original. Se puede practicar sin reloj, con 50/50 o 2 intentos gratis y repaso final. No concede recompensas, modifica estadísticas ni crea duelos.
@@ -30,9 +33,9 @@ El diseño toma como referencia las capturas públicas de [Preguntados](https://
 - **Reta a tu pana** prepara un enlace al terminar. Puedes copiarlo o abrir WhatsApp. El fragmento del enlace contiene los identificadores de las preguntas, el orden de las opciones y el puntaje. Quien lo recibe puede comparar resultados y retar de vuelta. El duelo es amistoso, con comodines gratis, sin recompensas ni puntos para la Copa. El enlace se puede modificar y la comparación es recreativa.
 - **Recorre Ecuador** permite elegir una de las 24 provincias en el mapa o en la lista. Su capital abre la ronda. Con cinco aciertos ganas el sello y descubres un lugar turístico. El mapa simplificado usa datos de [Natural Earth](https://www.naturalearthdata.com/) de dominio público, con Galápagos en un recuadro. Las imágenes son ilustraciones de referencia de cada provincia.
 - **La Tri** tiene 23 preguntas adicionales de fútbol, historia y cultura de la hinchada, separadas del banco original. **Modo ñaño** pone a prueba tus conocimientos de fiestas, comidas y expresiones ecuatorianas. Ambos incluyen diez preguntas de siete categorías.
-- **Batalla de provincias**, **Orgullo migrante** y **Salón de la Fama** muestran las ligas semanales y mensuales en la versión publicada. Activa la Copa y las ligas en el perfil. Para el exterior, elige también el país de residencia.
+- **Batalla de provincias**, **Orgullo migrante** y **Salón de la Fama** muestran las ligas semanales y mensuales en la versión publicada. La tabla de provincias suma los puntos de los países de residencia en un equipo Exterior. Destaca con medallas los tres primeros puestos y compara la posición del equipo con su última clasificación consultada en el mismo periodo. Activa la Copa y las ligas en el perfil. Para el exterior, elige también el país de residencia.
 
-La primera respuesta correcta se celebra con una insignia animada de «¡Eres un duro, mi pana!». Si el dispositivo prefiere movimiento reducido, la insignia aparece fija. Cuando el navegador admite síntesis de voz, puedes activar la lectura de las frases en tu perfil. El navegador elige preferentemente una voz es-EC o utiliza otra voz en español disponible.
+La primera respuesta correcta se celebra con una insignia animada de «¡Eres un duro, mi pana!». Cada cinco aciertos seguidos aparece el cóndor con un efecto musical. Las frases solo aparecen en pantalla, sin locución. El juego respeta la preferencia del dispositivo por el movimiento reducido.
 
 ## Rangos del jugador
 
@@ -83,7 +86,7 @@ Guarda tu provincia y marca «Participar en la Copa Nacional» en el perfil para
 
 El máximo es de 2350 puntos por partida. Los aciertos del marcador anterior valen 100 puntos cada uno en el histórico. El campeonato semanal se decide por puntos, admite empates y empieza cada lunes a las 00:00 de Ecuador continental (UTC−5). La tabla muestra también a quienes ganaron la semana anterior.
 
-El [reto diario](https://alexander01andy.github.io/EcuaTrivia593/#reto) usa la fecha de Ecuador continental para elegir las mismas diez preguntas y opciones para todos. Solo el primer reto terminado del día por navegador recibe premios y puede sumar al marcador. Las repeticiones son prácticas con comodines gratuitos y sin recompensas. La clave local `ecua593.reto` conserva la fecha, un identificador aleatorio, el estado del reto y su primera puntuación. Sin almacenamiento, la protección local dura hasta recargar la página.
+El [reto diario](https://alexander01andy.github.io/EcuaTrivia593/#reto) usa la fecha de Ecuador continental para elegir las mismas diez preguntas y opciones para todos. Solo el primer reto terminado del día por navegador recibe premios y puede sumar al marcador. Las repeticiones son prácticas con comodines gratuitos y sin recompensas. En la colección del perfil puedes desbloquear al Jaguar por 75 monedas, al Delfín rosado por 100 y al Cóndor 593 por 150. Se descuentan monedas del juego solo al guardar el perfil. La clave local `ecua593.reto` conserva la fecha, un identificador aleatorio, el estado del reto y su primera puntuación. Sin almacenamiento, la protección local dura hasta recargar la página.
 
 Al final de cada partida, WhatsApp prepara el resultado y el enlace. Facebook abre el enlace para compartirlo e intenta copiar la puntuación para que puedas pegarla. La publicación siempre queda en manos del jugador. Los enlaces abren el juego web en GitHub Pages.
 
@@ -135,6 +138,7 @@ node tests/avatares.cjs
 node tests/aventuras.cjs
 node tests/interacciones.cjs
 node tests/insignia.cjs
+node tests/desafios.cjs
 ```
 
 La primera prueba compara la huella SHA-256 de los datos con el banco original y simula 10 000 partidas. La prueba de aventuras comprueba 1200 rondas temáticas, las invitaciones, las rachas y los premios. La prueba de navegador usa Chromium y comprueba los controles, el perfil, las recompensas, el temporizador, la recuperación de errores y los tamaños de pantalla. Las pruebas de ilustraciones recorren las preguntas y soluciones en cuatro anchos, además de simular un fallo de carga de los dibujos. Las pruebas de avatares usan los perfiles móviles de Playwright en WebKit y Chromium para comprobar la forma circular del selector, la interacción táctil y la persistencia. Se puede indicar un ejecutable con `CHROMIUM` o `WEBKIT` y un directorio existente para las capturas con `CAPTURES`.

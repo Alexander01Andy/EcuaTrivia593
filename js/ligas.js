@@ -31,7 +31,6 @@ export function leagueProfile(player) {
     save(){
       player.leagues=player.contribute && $('leagues').checked
       player.country=country.value
-      player.voice=$('voice').checked
     },
     fields(region){
       if (!player.leagues || !player.contribute) return {}
@@ -41,22 +40,59 @@ export function leagueProfile(player) {
   }
 }
 
+// El exterior compite como un solo equipo aquí y por país en Orgullo migrante.
+export function leagueStandings(data,period,kind) {
+  const current=data.rows.filter(row=>row.period===data[period])
+  const entries=current.filter(row=>row.kind===kind)
+  if (kind!=='provincias') return entries
+  const visitors=current.filter(row=>row.kind==='migrantes')
+  if (visitors.length) entries.push({member:'Exterior',points:visitors.reduce((n,r)=>n+r.points,0)})
+  entries.sort((a,b)=>b.points-a.points || a.member.localeCompare(b.member,'es'))
+  let position=0
+  return entries.map((entry,i)=>{
+    if (!i || entry.points!==entries[i-1].points) position=i+1
+    return {...entry,position}
+  })
+}
+
+function movement(member,place,period,key) {
+  const storage='ecua593.puesto.'+key
+  try {
+    const last=JSON.parse(localStorage.getItem(storage))
+    localStorage.setItem(storage,JSON.stringify({member,period,place}))
+    if(last?.member===member && last.period===period && last.place!==place) {
+      const diff=last.place-place
+      return (diff>0?'Subiste ':'Bajaste ')+Math.abs(diff)+(Math.abs(diff)===1?' puesto':' puestos')+' desde tu última visita.'
+    }
+  } catch { /* La tabla también funciona sin almacenamiento. */ }
+  return 'Tu equipo está en el puesto '+place+'.'
+}
+
 export function leagueTables(player) {
   let selected='provincias',period='week',data,seq=0
   function render() {
     const board=$('leagueRows')
-    const rows=data.rows.filter(row=>row.kind===selected && row.period===data[period])
+    const rows=leagueStandings(data,period,selected)
+    $('leagueMove').hidden=true
     board.replaceChildren()
-    const own=selected==='fama'?player.pana:selected==='provincias'?player.province:player.country
+    const own=selected==='fama'?player.pana:selected==='provincias'?(player.province==='Ecuatorianos en el extranjero'?'Exterior':player.province):player.country
     $('leaguePeriod').textContent=period==='week'?'Semana del '+data.week:'Mes '+data.month
-    $('leagueState').textContent=rows.length ? (selected==='fama'?'Diez primeros puestos por puntos acumulados.':'Puntos de las partidas compartidas.') : 'Aún no hay partidas en este periodo.'
+    $('leagueState').textContent=rows.length ? (selected==='fama'?'Diez primeros puestos por puntos acumulados.':selected==='provincias'?'Las 24 provincias y el Exterior compiten por puntos. Solo se muestran equipos con partidas.':'Puntos de las partidas compartidas.') : 'Aún no hay partidas en este periodo.'
     for(const {member,points,position} of rows){
       const row=document.createElement('li')
       const score=document.createElement('b')
       score.textContent=number(points)+' pts'
       const name=selected==='fama'?'Pana '+member.toUpperCase():selected==='migrantes'?countryName(member):member
-      row.append(position+'. '+name,score)
-      if(member===own && player.leagues) row.classList.add('own')
+      const prefix=['','🥇','🥈','🥉'][position]
+      if(prefix) row.classList.add('podiumTeam')
+      row.append((prefix?prefix+' ':position+'. ')+name,score)
+      if(member===own && player.leagues) {
+        row.classList.add('own')
+        if (selected!=='fama') {
+          $('leagueMove').textContent=movement(member,position,data[period],selected+'.'+period)
+          $('leagueMove').hidden=false
+        }
+      }
       board.append(row)
     }
   }
@@ -75,6 +111,7 @@ export function leagueTables(player) {
     data=null
     $('leagueTitle').textContent=titles[kind]
     $('leaguePeriod').textContent=''
+    $('leagueMove').hidden=true
     $('leagueRows').replaceChildren()
     $('leagueState').textContent=shared?'Cargando resultados…':'Ligas disponibles en la versión publicada.'
     $('leagueCode').textContent=player.leagues?'Tu código · Pana '+player.pana.toUpperCase():

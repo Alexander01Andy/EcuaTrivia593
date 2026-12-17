@@ -15,8 +15,8 @@ export function rankFor(level) {
 
 const cheers = [
   '¡Eres un duro, mi pana!',
-  '¡Qué bestia, sí sabes!',
-  '¡Eso, mi pana!',
+  '¡Qué bestia, mi pana!',
+  '¡Estás pilas!',
   '¡De ley eres ecuatoriano!'
 ]
 const encouragement = ['¡Chuta! Casi, casi.', '¡Ponte pilas, ñaño!', '¡Tranqui, todavía se puede!']

@@ -3,10 +3,10 @@ const $ = id => document.getElementById(id)
 export function shareResult({ correct, points, region, daily, practice, kind }) {
   const link = new URL(location.pathname, location.origin)
   if (daily) link.hash = 'reto'
-  if (kind === 'visual' || kind === 'study') link.hash = kind
-  const mode = kind === 'visual' ? 'Ojo de águila' : kind === 'study' ? 'Sin apuro · práctica' :
+  if (['visual','study','roulette','survival'].includes(kind)) link.hash = kind
+  const mode = kind==='roulette' ? 'Ruleta del Ecuador' : kind==='survival' ? 'El último en pie' : kind === 'visual' ? 'Ojo de águila' : kind === 'study' ? 'Sin apuro · práctica' :
     practice ? 'Práctica' : daily ? 'Reto diario' : 'Copa Nacional'
-  const text = 'EcuaTrivia 593 🇪🇨 · ' + mode + ' · ' + correct + '/10 aciertos · ' + points +
+  const text = 'EcuaTrivia 593 🇪🇨 · ' + mode + ' · ' + correct + (kind==='survival'?' aciertos · ':'/10 aciertos · ') + points +
     ' puntos' + (region ? ' · ' + region : '') + '. ¿Puedes superarme? ' + link.href
 
   $('shared').textContent = ''

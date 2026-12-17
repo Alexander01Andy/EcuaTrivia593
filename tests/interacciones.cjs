@@ -9,14 +9,15 @@ async function test(browser){
   page.setDefaultTimeout(10000)
   page.on('pageerror',err=>errors.push(err.message))
   await context.route('https://wa.me/**',route=>route.fulfill({body:'Prueba'}))
-  // Captura la orden del navegador sin depender de un motor de voz instalado.
+  // Un perfil antiguo con lectura activada también debe quedar sin locución.
   await page.addInitScript(()=>{
+    localStorage.ecua593=JSON.stringify({voice:true})
     window.lines=[]
     speechSynthesis.speak=utterance=>lines.push(utterance.text)
   })
   await page.goto(base)
   await page.click('#profile')
-  await page.check('#voice')
+  assert.equal(await page.locator('#voice').count(),0)
   await page.click('#settings .gold')
   await page.click('#tile-wheel')
   await page.click('#spin')
@@ -37,16 +38,17 @@ async function test(browser){
     const right=bank.find(row=>row[1]===q)[2]
     const choices=await page.locator('#answers button').evaluateAll(all=>all.map(el=>el.value))
     await page.locator('#answers button').nth(choices.indexOf(right)).click()
+    if (i===0) assert.equal(await page.textContent('.cheerLogo'),'¡Eres un duro, mi pana!')
+    if (i===4) assert.match(await page.textContent('.streakPrize'),/5 seguidas/)
     await page.click('#next')
   }
-  assert.equal(await page.evaluate(()=>lines[0]),'¡Eres un duro, mi pana!')
-  assert.equal(await page.evaluate(()=>lines.length),10)
+  assert.equal(await page.evaluate(()=>lines.length),0)
   const [popup]=await Promise.all([page.waitForEvent('popup'),page.click('#invite')])
   await popup.waitForLoadState()
   assert.match(new URL(popup.url()).searchParams.get('text'),/#pana=2350-/)
   await popup.close()
   assert.deepEqual(errors,[])
-  console.log('Posición final de la ruleta, frases enviadas al sintetizador y enlace de WhatsApp interceptado correctos.')
+  console.log('Posición final de la ruleta, frases animadas sin locución y enlace de WhatsApp interceptado correctos.')
 }
 ;(async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined})

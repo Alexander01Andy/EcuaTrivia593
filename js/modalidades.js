@@ -1,9 +1,9 @@
 import { distinct, family, deal } from './sorteo.js'
 import { visual } from '../data/visual.js'
 import { football } from '../data/tri.js'
-import { shuffle, newRound } from './partida.js?v=13'
+import { shuffle, newRound } from './partida.js?v=14'
 
-export const modeNames = {visual:'Ojo de águila',study:'Sin apuro',tri:'La Tri',culture:'Modo ñaño',tour:'Recorre Ecuador',duel:'Reta a tu pana'}
+export const modeNames = {survival:'Supervivencia',roulette:'Ruleta',visual:'Ojo de águila',study:'Sin apuro',tri:'La Tri',culture:'Modo ñaño',tour:'Recorre Ecuador',duel:'Reta a tu pana'}
 export function themed(bank,kind,province,seen) {
   if (kind==='visual') return newRound(bank.map((_,id)=>visual.filter(item=>item.id===id)),undefined,Math.random,seen)
   if (kind==='study') return newRound(bank,undefined,Math.random,seen)

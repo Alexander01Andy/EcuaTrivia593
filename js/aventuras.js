@@ -1,10 +1,11 @@
+import { categoryWheel } from './desafios.js'
 import { prepareInvitation, inviteDetails, deliverResult } from './duelos.js'
 import { paths } from '../data/mapa.js'
-import { places } from './partida.js?v=13'
+import { places } from './partida.js?v=14'
 import { illustration } from './galeria.js?v=12'
-import { leagueTables } from './ligas.js'
+import { leagueTables } from './ligas.js?v=14'
 import { today, prizes, missions, spin, unlock, prizeName } from './premios.js'
-import { duelHash, parseDuel } from './modalidades.js?v=13'
+import { duelHash, parseDuel } from './modalidades.js?v=14'
 
 const $ = id => document.getElementById(id)
 const cards = [
@@ -18,8 +19,9 @@ const cards = [
   ['migrantes','Orgullo migrante','Por país'],
   ['fama','Salón de la Fama','Los 10 mejores']
 ]
-const covers = {visual:{sheet:'fauna',cell:0},study:{sheet:'memoria',cell:26}}
+const covers = {survival:{sheet:'fauna',cell:3},roulette:{sheet:'escenas',cell:35},visual:{sheet:'fauna',cell:0},study:{sheet:'memoria',cell:26}}
 const specials = {
+  survival:['El último en pie','Tienes tres vidas. Cada fallo o respuesta fuera de tiempo te cuesta una. El reloj se acelera cada diez preguntas. Comodines gratis y récord personal, sin premios ni puntos para la Copa.','¡Voy con todo!'],
   visual:['Ojo de águila','Mira la ilustración y elige una respuesta en 20 segundos. Toca la lupa para ampliar o abre la pista escrita. ¡Suma puntos para tu región!','¡Adivinar!'],
   study:['Sin apuro','Practica 10 preguntas a tu ritmo, con comodines gratis. Repasa las respuestas al final. No se reparten premios ni se envían puntos a la Copa.','Practicar'],
   invite:['Reta a tu pana','Juega una partida y envía el enlace del resultado. Tu pana verá las mismas preguntas en el mismo orden y podrá comparar los puntos contigo.','¡Jugar ahora!'],
@@ -174,9 +176,10 @@ export function adventures({player,updateProfile,start,playSound}) {
     }
     $('modeDialog').showModal()
   }
+  const openWheelEC=categoryWheel(start,playSound)
   for (const [kind,cover] of Object.entries(covers)) {
     $(kind).prepend(illustration(cover))
-    $(kind).onclick=()=>special(kind)
+    $(kind).onclick=kind==='roulette'?openWheelEC:()=>special(kind)
   }
   cards.forEach(([kind,name,info],i)=>{
     const button=document.createElement('button')
@@ -224,7 +227,8 @@ export function adventures({player,updateProfile,start,playSound}) {
     for(const button of [...$('tiles').children, ...$('playStyles').children]) button.disabled=false
     function invitation() {
       if (!$('game').hidden) return
-      if (location.hash==='#visual' || location.hash==='#study') return special(location.hash.slice(1))
+      if (location.hash==='#roulette') return openWheelEC()
+      if (['#visual','#study','#survival'].includes(location.hash)) return special(location.hash.slice(1))
       if (!location.hash.startsWith('#pana=')) return
       const {game,ticket,note}=inviteDetails(location.hash)
       const duel=parseDuel(game,bank)
@@ -239,7 +243,7 @@ export function adventures({player,updateProfile,start,playSound}) {
     invitation()
   }
   function result(finished,points,practice,stamped) {
-    $('duelActions').hidden=finished.kind==='study'
+    $('duelActions').hidden=finished.kind==='study' || finished.survival
     if (!$('duelActions').hidden) {
       const link=new URL(location.pathname,location.origin)
       link.hash=duelHash(finished.queue,points)
