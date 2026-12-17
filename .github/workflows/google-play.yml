@@ -9,13 +9,13 @@ permissions:
 jobs:
   emulador:
     if: github.event.repository.private == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -30,7 +30,7 @@ jobs:
           echo "BUILD_TOOLS=$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'platform-tools' 'system-images;android-36;google_apis;x86_64' > "$RUNNER_TEMP/sdk.log"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'platform-tools' 'system-images;android-36;google_apis;x86_64' > "$RUNNER_TEMP/sdk.log"
       - name: Validar el AAB y crear APK con certificado desechable
         run: |
           bash android/build.sh
@@ -44,8 +44,9 @@ jobs:
       - name: Instalar y jugar en Android 16 sin red
         run: |
           set -euo pipefail
-          sudo setfacl -m "u:$USER:rw" /dev/kvm
-          echo no | avdmanager create avd --force --name juego --package 'system-images;android-36;google_apis;x86_64' --device pixel_6
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name juego --package 'system-images;android-36;google_apis;x86_64' --device pixel_6
           emulator -avd juego -no-window -no-snapshot -no-boot-anim -noaudio -gpu swiftshader_indirect -camera-back none -camera-front none > "$OUT/emulator.log" 2>&1 &
           trap 'tail -20 "$OUT/emulator.log"; adb logcat -d -s AndroidRuntime:E chromium:E | tail -50; adb emu kill || true' EXIT
           timeout 300 bash -c 'adb wait-for-device; until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
@@ -65,7 +66,7 @@ jobs:
           test "$(find capturas -name '*.png' | wc -l)" = 8
       - name: Guardar capturas del emulador
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: EcuaTrivia-Android
           path: capturas/**/*.png
