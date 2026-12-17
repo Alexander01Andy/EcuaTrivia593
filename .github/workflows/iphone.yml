@@ -23,9 +23,13 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
-      - name: Compilar con Xcode y abrir el simulador
+      - name: Compilar con Xcode
         working-directory: apple
-        run: bash simulador.sh
+        run: bash simulador.sh build
+      - name: Jugar y tomar capturas en iPhone Simulator
+        working-directory: apple
+        timeout-minutes: 8
+        run: bash simulador.sh run
       - name: Guardar capturas del simulador
         if: always()
         uses: actions/upload-artifact@v4
