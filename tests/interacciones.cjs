@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const base=process.env.GAME_URL || 'http://127.0.0.1:3000/EcuaTrivia593/'
-const bank=require('../data/preguntas.json')
+const bank=require('../data/preguntas.json').concat(require('../data/ampliacion.js').extras)
 async function test(browser){
   const context=await browser.newContext({viewport:{width:375,height:667}})
   const page=await context.newPage()

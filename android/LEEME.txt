@@ -1,0 +1,30 @@
+ECUATRIVIA 593   |   Guía para publicar la primera versión
+
+1. PRUEBA LA APLICACIÓN EN ANDROID
+El APK de prueba está firmado con un certificado de prueba. Google Play necesita el AAB firmado con tu propia clave de subida. Si instalas el APK de prueba, desinstálalo antes de recibir la versión de Google Play. Se perderá el progreso local de esa instalación.
+
+Comprueba con Android System WebView actualizado que la música y los botones funcionan, que el teclado no tapa el perfil, que puedes volver atrás y que una partida normal funciona en modo avión. Prueba también el calendario y compartir con una aplicación instalada. Los marcadores y los avisos compartidos requieren internet. Se validó la estructura con Bundletool y se probaron los archivos del APK en un navegador, sin instalarlo en un teléfono físico.
+
+2. CREA LA CUENTA
+Entra en https://play.google.com/console/signup con tu cuenta de Google. Elige el tipo de cuenta que corresponda. Para una cuenta personal nueva hay una tarifa única de 25 USD. Completa la verificación de identidad, correo, teléfono y dispositivo que te pida Google. No compartas tu contraseña, datos de pago ni claves de firma.
+https://support.google.com/googleplay/android-developer/answer/6112435?hl=es
+
+3. FIRMA EL AAB EN TU COMPUTADOR
+Extrae el ZIP en una carpeta privada. Instala un JDK 17 o superior, por ejemplo https://adoptium.net/temurin/releases/ . Comprueba que keytool y jarsigner estén disponibles.
+En Windows ejecuta firmar.cmd en la carpeta extraída. En macOS o Linux abre una terminal en esa carpeta y escribe bash firmar.sh. Revisa el contenido del script antes de ejecutarlo.
+En la primera ejecución se genera EcuaTrivia593-subida.p12 dentro de tu carpeta personal. Crea una contraseña larga y única y escríbela cuando la pida. Al escribirla no se ven caracteres. El aviso de certificado autofirmado es habitual para una clave de subida. Si falla la firma, detente. Conserva una copia privada de la clave y la contraseña en lugares seguros y separados. Nunca las subas al repositorio ni al chat.
+El resultado que necesitas es EcuaTrivia593-Play.aab. El archivo EcuaTrivia593-sin-firma.aab todavía no sirve para subir. Google Play App Signing conservará la clave que firma los APK distribuidos a los jugadores.
+https://developer.android.com/studio/publish/app-signing?hl=es-419
+
+4. CREA EL JUEGO EN PLAY CONSOLE
+Elige Crear aplicación, nombre EcuaTrivia 593, idioma español, juego, categoría Preguntas y respuestas. Se preparó como gratuito sin anuncios ni compras. Comprueba el identificador io.github.alexander01andy.ecuatrivia593 antes de subir la primera versión, ya que el identificador queda vinculado al juego. Versión 1.0.0, código 1. Para actualizar habrá que aumentar versionCode y generar otro paquete.
+Añade un correo real de asistencia, los textos de ficha, el icono, la portada y las capturas de la carpeta ficha. Revisa las capturas de navegador frente a la aplicación instalada y sustitúyelas si difieren. El dominio propio es opcional para el juego.
+Política de privacidad publicada en https://alexander01andy.github.io/EcuaTrivia593/privacidad.html
+Completa las declaraciones de público objetivo, acceso, anuncios, clasificación de contenido y seguridad de los datos. Revisa si corresponde la política de familias antes de incluir menores. Confirma la identidad y el canal de contacto del responsable en la política de privacidad. No marques que no se recopilan datos sin revisar el funcionamiento real.
+La aplicación almacena perfil, progreso y preferencias en el dispositivo. Consulta clasificaciones en un servicio externo. La Copa y las ligas opcionales envían resultados, región, provincia o país elegidos y códigos aleatorios. Los avisos aceptados en un duelo transmiten códigos, puntos y aciertos. Revisa también los registros de red del proveedor y su retención. La cuenta de Facebook no está habilitada.
+
+5. SUBE LA PRUEBA Y SOLICITA PRODUCCIÓN
+En Pruebas y lanzamiento crea una versión de prueba interna para verificar la instalación. Activa la firma de aplicaciones de Google Play, sube EcuaTrivia593-Play.aab y escribe las notas de versión. Las pruebas internas no sustituyen la prueba cerrada.
+Crea luego una prueba cerrada, configura países, añade las cuentas de los participantes y publica la versión de prueba. Comparte con ellos el enlace de participación de Play Console. Para una nueva cuenta personal se requieren al menos 12 participantes inscritos durante 14 días consecutivos. Pídeles que jueguen y registra comentarios y cambios. Invitar a la gente sin que acepte la prueba no cuenta.
+Solicita acceso a producción desde el panel, responde el cuestionario y espera la decisión. Si se aprueba el acceso, crea o promociona la versión de producción y envíala a revisión. El plazo de prueba no garantiza aprobación.
+https://support.google.com/googleplay/android-developer/answer/14151465?hl=es-419

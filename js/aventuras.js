@@ -1,10 +1,10 @@
 import { prepareInvitation, inviteDetails, deliverResult } from './duelos.js'
 import { paths } from '../data/mapa.js'
-import { places } from './partida.js?v=9'
+import { places } from './partida.js?v=13'
 import { illustration } from './galeria.js?v=12'
 import { leagueTables } from './ligas.js'
 import { today, prizes, missions, spin, unlock, prizeName } from './premios.js'
-import { duelHash, parseDuel } from './modalidades.js?v=12'
+import { duelHash, parseDuel } from './modalidades.js?v=13'
 
 const $ = id => document.getElementById(id)
 const cards = [

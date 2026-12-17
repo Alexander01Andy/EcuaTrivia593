@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const { chromium, webkit, devices }=require('playwright')
 const base=process.env.GAME_URL || 'http://127.0.0.1:3000/EcuaTrivia593/'
-const answers=new Map(require('../data/preguntas.json').map(row=>[row[1],row[2]]))
+const answers=new Map(require('../data/preguntas.json').concat(require('../data/ampliacion.js').extras).map(row=>[row[1],row[2]]))
 const profile=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('ecua593')))
 
 async function play(page,correctCount=10) {

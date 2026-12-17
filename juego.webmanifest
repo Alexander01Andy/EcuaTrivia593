@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "EcuaTrivia 593",
+  "short_name": "EcuaTrivia",
+  "lang": "es-EC",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101639",
+  "theme_color": "#101639",
+  "icons": [
+    {"src":"assets/condor-512.png","type":"image/png","sizes":"512x512"},
+    {"src":"assets/condor-180.png","type":"image/png","sizes":"180x180"}
+  ]
+}

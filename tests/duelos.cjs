@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const { chromium,webkit,devices }=require('playwright')
 const { resolve }=require('node:path')
-const rows=require('../data/preguntas.json')
+const rows=require('../data/preguntas.json').concat(require('../data/ampliacion.js').extras)
 const base='https://alexander01andy.github.io/EcuaTrivia593/'
 const service='https://ecua593-marcador.ratedlemon128.chatgpt.site'
 const live=process.env.DUEL_SELF_TEST==='1'

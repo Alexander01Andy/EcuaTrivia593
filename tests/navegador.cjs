@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
-const rows = require('../data/preguntas.json')
+const rows = require('../data/preguntas.json').concat(require('../data/ampliacion.js').extras)
 const base = process.env.GAME_URL || 'http://127.0.0.1:3000/EcuaTrivia593/'
 const errors = []
 
