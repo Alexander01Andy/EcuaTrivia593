@@ -30,7 +30,12 @@ jobs:
           echo "BUILD_TOOLS=$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'platform-tools' 'system-images;android-36;google_apis;x86_64' > "$RUNNER_TEMP/sdk.log"
+          for attempt in 1 2 3; do
+            if "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'platform-tools' 'system-images;android-36;google_apis;x86_64' > "$RUNNER_TEMP/sdk.log"; then break; fi
+            tail -c 800 "$RUNNER_TEMP/sdk.log"
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep 10
+          done
       - name: Validar el AAB y crear APK con certificado desechable
         run: |
           bash android/build.sh
@@ -91,6 +96,7 @@ jobs:
       - name: Revisar registros y cerrar el emulador
         if: always()
         run: |
+          test -f "$OUT/emulator.log" || exit 0
           free -hm
           sudo dmesg | grep -iE 'out of memory|oom-kill|killed process|qemu.*fault' | tail -10 || true
           tail -20 "$OUT/emulator.log" || true
